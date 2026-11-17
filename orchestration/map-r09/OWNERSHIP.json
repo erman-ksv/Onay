@@ -1,0 +1,99 @@
+{
+  "recordedAt": "2026-11-17T18:16:55.211728+00:00",
+  "authority": "Owner uploaded MapLibre R08\u2192R09\u2192R10 authorization; engine approved only",
+  "base": "d647684fc9790c33101b1df1b7d355a1da48315f",
+  "PR110": "OPEN/DRAFT/unmerged",
+  "baselineCI": {
+    "success": 9,
+    "skipped": 3,
+    "failed": 0
+  },
+  "mainUnchanged": "7dfc5b46f0efae217f6bd699bab8ac3e6bc5d6ee",
+  "workspaces": {
+    "integration": {
+      "path": "/workspace/onay-worktrees/phase2-integration",
+      "newBranch": "map-r09-integration",
+      "base": "d647684fc9790c33101b1df1b7d355a1da48315f",
+      "priorBranchPreserved": "phase2-integration",
+      "priorCommittedHead": "292d6f7d2ddd538a7ec67a2d58c02b28fbfa620e",
+      "ownerConfirmedNoActiveWriterBeforeSwitch": true
+    },
+    "android": {
+      "path": "/workspace/onay-worktrees/phase2-android",
+      "newBranch": "map-r09-android",
+      "base": "d647684fc9790c33101b1df1b7d355a1da48315f",
+      "priorBranchPreserved": "phase2-android",
+      "priorCommittedHead": "9b239cf7757e8aea4e0377f371920509b2fa7d10",
+      "ownerConfirmedNoActiveWriterBeforeSwitch": true
+    },
+    "maps": {
+      "path": "/workspace/onay-worktrees/phase2-maps",
+      "newBranch": "map-r09-maps",
+      "base": "d647684fc9790c33101b1df1b7d355a1da48315f",
+      "priorBranchPreserved": "phase2-maps",
+      "priorCommittedHead": "65043bc3277ddf07ad0cc53c130a5d85a3eb0075",
+      "ownerConfirmedNoActiveWriterBeforeSwitch": true
+    },
+    "frontend": {
+      "path": "/workspace/onay-worktrees/frontend",
+      "newBranch": "map-r09-frontend",
+      "base": "d647684fc9790c33101b1df1b7d355a1da48315f",
+      "priorBranchPreserved": "onay-agent/frontend",
+      "priorCommittedHead": "1c42b72231e203b32625db12070d516ee79cce1b",
+      "ownerConfirmedNoActiveWriterBeforeSwitch": true
+    },
+    "uiux": {
+      "path": "/workspace/onay-worktrees/uiux",
+      "newBranch": "map-r09-uiux",
+      "base": "d647684fc9790c33101b1df1b7d355a1da48315f",
+      "priorBranchPreserved": "onay-agent/uiux",
+      "priorCommittedHead": "771bfcd647ba41428ea511f785a727a205e9a902",
+      "ownerConfirmedNoActiveWriterBeforeSwitch": true
+    }
+  },
+  "ownership": {
+    "Maps": [
+      "mobile/tezjet-app/components/OnayInteractiveMap.tsx",
+      "mobile/tezjet-app/components/OnayMapSurface.native.tsx",
+      "mobile/tezjet-app/components/OnayMapSurface.web.tsx",
+      "mobile/tezjet-app/lib/onay-map-model.ts",
+      "mobile/tezjet-app/test/onay-map-model.test.mjs"
+    ],
+    "Frontend": "Dedicated future route-order contract files/tests; exact new paths pending; no existing order-screen/API mutation",
+    "UIUX": [
+      "mobile/tezjet-app/lib/onay-interactive-map-presentation.ts",
+      "mobile/tezjet-app/test/onay-interactive-map-presentation.test.mjs"
+    ],
+    "Android": "Mobile package/lock/plugin/dependency provenance only after scoped SDK/resource review; no permissions/nativeprebuild",
+    "Integration": "orchestration/map-r09 docs/checkpoints + reviewed local cherry-picks and QA only"
+  },
+  "resourceGuard": {
+    "freeMiBAtStart": 108,
+    "newWorktrees": 0,
+    "NodeRuntime": "Node24.22.1 available; previous generated Node22 removed after verifiedproof",
+    "existingMobileGraph": "R05 frozen installed graph may be reused; SDK absent",
+    "installStatus": "NOT RUN; SDK byte/provenance/policy plan required before any install",
+    "prohibited": [
+      "push without separate owner approval",
+      "APK",
+      "nativeprebuild",
+      "new Android permissions",
+      "paid service/billing",
+      "production",
+      "R11+",
+      "root dirty/E2E alterations",
+      "blanket cache cleanup"
+    ]
+  },
+  "provider": "No owner choice; adapter/testconfig may remain explicitly BLOCKED; no invented URL/key",
+  "validationPlan": [
+    "Pure model/API contract/GPS/network errors",
+    "RU/KK/UZ themes/accessibility behavior",
+    "TypeScript against actual SDK declarations when available",
+    "Scoped native config inspection without prebuild or permissions writes",
+    "Mobile unit and JS exports if resources permit; preserve existing tests",
+    "Independent Security review exactcommits",
+    "Native physical render UNVERIFIED without separately authorized APK"
+  ],
+  "limits": "UNKNOWN"
+}
