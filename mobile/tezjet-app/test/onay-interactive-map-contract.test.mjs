@@ -35,6 +35,8 @@ test('map selection uses current real IDs/version/direction and ordered A/B, nev
   assert.equal(validateMapSelectionEvent(event(), route, 'a_to_b', { B: 'stale-foreign-id' }), null);
   const withoutGeometry = structuredClone(route); delete withoutGeometry.stops[0].location;
   assert.deepEqual(validateMapSelectionEvent(event(), withoutGeometry, 'a_to_b'), event());
+  const nullGeometry = structuredClone(route); nullGeometry.stops[0].location = null;
+  assert.deepEqual(validateMapSelectionEvent(event(), nullGeometry, 'a_to_b'), event());
 });
 
 test('loader performs only the existing authenticated GET and strips private telemetry via actual decoder', async () => {
