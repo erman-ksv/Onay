@@ -24,7 +24,10 @@
       "base": "d647684fc9790c33101b1df1b7d355a1da48315f",
       "priorBranchPreserved": "phase2-android",
       "priorCommittedHead": "9b239cf7757e8aea4e0377f371920509b2fa7d10",
-      "ownerConfirmedNoActiveWriterBeforeSwitch": true
+      "ownerConfirmedNoActiveWriterBeforeSwitch": true,
+      "currentQAValidationBranch": "map-r09-export",
+      "currentQAValidationHead": "6bcd7890c261d8f7718eacd58ac6f6fb8a9ac16b",
+      "authorBranchPreserved": "map-r09-android atbc69b052b09228c73aee9c5233e65bdf1be388b1"
     },
     "maps": {
       "path": "/workspace/onay-worktrees/phase2-maps",
@@ -59,7 +62,12 @@
       "mobile/tezjet-app/lib/onay-map-model.ts",
       "mobile/tezjet-app/test/onay-map-model.test.mjs"
     ],
-    "Frontend": "Dedicated future route-order contract files/tests; exact new paths pending; no existing order-screen/API mutation",
+    "Frontend": [
+      "mobile/tezjet-app/lib/onay-interactive-map-contract.ts",
+      "mobile/tezjet-app/lib/onay-map-location.ts",
+      "mobile/tezjet-app/lib/onay-map-provider.ts",
+      "three matching tests and ownfrontenddocs"
+    ],
     "UIUX": [
       "mobile/tezjet-app/lib/onay-interactive-map-presentation.ts",
       "mobile/tezjet-app/test/onay-interactive-map-presentation.test.mjs"
@@ -72,7 +80,7 @@
     "newWorktrees": 0,
     "NodeRuntime": "Node24.22.1 available; previous generated Node22 removed after verifiedproof",
     "existingMobileGraph": "R05 frozen installed graph may be reused; SDK absent",
-    "installStatus": "NOT RUN; SDK byte/provenance/policy plan required before any install",
+    "installStatus": "Android-root-approved guardedSDK14packages and cachedruntimepubliclink offlinecompleted; no Integrationinstall",
     "prohibited": [
       "push without separate owner approval",
       "APK",
@@ -83,7 +91,9 @@
       "R11+",
       "root dirty/E2E alterations",
       "blanket cache cleanup"
-    ]
+    ],
+    "floor": "50MiB/4000freeinodes",
+    "finalFreeBytes": 69971968
   },
   "provider": "No owner choice; adapter/testconfig may remain explicitly BLOCKED; no invented URL/key",
   "validationPlan": [
@@ -95,5 +105,7 @@
     "Independent Security review exactcommits",
     "Native physical render UNVERIFIED without separately authorized APK"
   ],
-  "limits": "UNKNOWN"
+  "limits": "UNKNOWN",
+  "updatedAt": "2026-11-18T08:48:31.922509+00:00",
+  "SDKVersion": "@maplibre/maplibre-react-native11.5.1; no Expo/RNupgrade"
 }

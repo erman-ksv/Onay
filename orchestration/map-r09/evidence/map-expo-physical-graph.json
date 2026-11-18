@@ -1,0 +1,98 @@
+{
+  "sourceSha": "6bcd7890c261d8f7718eacd58ac6f6fb8a9ac16b",
+  "node": "v24.22.1",
+  "method": "Actual Expo CLI export with temporary map-only package main, restored byte-identical",
+  "entrySha256": "5dc18a064352014f169e3f3c7b4b4c82234d1b2548ae6084223b743025106a51",
+  "manifestOriginalSha256": "1551223a43759887bb6a532be3adb8006407e2004e912ab01bb08223f0c8380f",
+  "lockSha256": "93e6458e4b24d4bc8771ad861368d5e0d062ad4724f57f108c79bf85e5a7b0da",
+  "platforms": [
+    {
+      "platform": "android",
+      "status": "PASS",
+      "command": "node node_modules/expo/bin/cli export --platform android --max-workers 1 --source-maps --output-dir <owned temporary output>",
+      "exit": 0,
+      "sourceCount": 573,
+      "sdkSourceCount": 68,
+      "files": [
+        {
+          "path": "_expo/static/js/android/-ef4369fa11519c59019937b0920c7c11.hbc",
+          "bytes": 1044956,
+          "sha256": "fa1fbf465a464cda719a85f3cc16240ca9ca85a90aad6677c19d964d8dc8a712"
+        },
+        {
+          "path": "_expo/static/js/android/-ef4369fa11519c59019937b0920c7c11.hbc.map",
+          "bytes": 4261761,
+          "sha256": "8d84c569337bd6a2b060f461bf1c307ccaaa2813ceda6cf3a875574b1814e10c"
+        },
+        {
+          "path": "assets/6f2de294aef65b2911257d6bee235a35",
+          "bytes": 258,
+          "sha256": "340db105985a026666d1d0dc557327de9a9d86c24e124ebf51f5bb095a6251c2"
+        },
+        {
+          "path": "assets/7b43dbcacb8cbe975e8cb4ee0bdd7e68",
+          "bytes": 687,
+          "sha256": "23f7e613855954b34fd7959f525544f344ae1fe4699988f60932eba3ebcba88c"
+        },
+        {
+          "path": "assets/8ff3cff48567582b059717832767bb08",
+          "bytes": 405,
+          "sha256": "9dc5451b4a15b9109ca40dd8f628033665d15e3fe2a007385c37f60468a3c8f7"
+        },
+        {
+          "path": "metadata.json",
+          "bytes": 333,
+          "sha256": "9796ae619b67732bf3bb71c0997f50a1f9be72efccb85caa6c4c414a8eb0dd58"
+        }
+      ],
+      "logSha256": "1c4203b639d4c891b1dea916b2452c706d772bb11af9af72f57144e8f810e9ab",
+      "resourceFloor": "PASS"
+    },
+    {
+      "platform": "ios",
+      "status": "PASS",
+      "command": "node node_modules/expo/bin/cli export --platform ios --max-workers 1 --source-maps --output-dir <owned temporary output>",
+      "exit": 0,
+      "sourceCount": 575,
+      "sdkSourceCount": 68,
+      "files": [
+        {
+          "path": "_expo/static/js/ios/-810cc8af7edbc793be90e824ae2d2220.hbc",
+          "bytes": 1040156,
+          "sha256": "ba78f25580fe5472d032898b38c2433d75b100691fb4d586ba6029d7dcd2b31d"
+        },
+        {
+          "path": "_expo/static/js/ios/-810cc8af7edbc793be90e824ae2d2220.hbc.map",
+          "bytes": 4245287,
+          "sha256": "d06cf5cd61e4cd98df2d77faa33926a19dc02da4eb248b919dea6c5a78372f56"
+        },
+        {
+          "path": "assets/6f2de294aef65b2911257d6bee235a35",
+          "bytes": 258,
+          "sha256": "340db105985a026666d1d0dc557327de9a9d86c24e124ebf51f5bb095a6251c2"
+        },
+        {
+          "path": "assets/7b43dbcacb8cbe975e8cb4ee0bdd7e68",
+          "bytes": 687,
+          "sha256": "23f7e613855954b34fd7959f525544f344ae1fe4699988f60932eba3ebcba88c"
+        },
+        {
+          "path": "assets/8ff3cff48567582b059717832767bb08",
+          "bytes": 405,
+          "sha256": "9dc5451b4a15b9109ca40dd8f628033665d15e3fe2a007385c37f60468a3c8f7"
+        },
+        {
+          "path": "metadata.json",
+          "bytes": 325,
+          "sha256": "b6548087e9dece5504b4af6031b06475e317cf4c13ce3baa2ca35dfd15ab3b7d"
+        }
+      ],
+      "logSha256": "29fc26ab561a649810def162ae302402279a50a22d885789c2c0a17565de1f82",
+      "resourceFloor": "PASS"
+    }
+  ],
+  "execution": "JS/Hermes compilation only; native rendering, provider, GPS NOT EXECUTED",
+  "nativeConfig": "Not changed; no plugin activation/prebuild/permissions/APK",
+  "manifestRestoredSha256": "1551223a43759887bb6a532be3adb8006407e2004e912ab01bb08223f0c8380f",
+  "manifestRestoredByteIdentical": true
+}

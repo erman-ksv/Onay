@@ -1,0 +1,15 @@
+{
+  "sourceSha": "c7e357a01ee985f79676bfc5ff2a754332c82e2d",
+  "node": "v24.22.1",
+  "method": "Actual Expo CLI export with temporary map-only package main, restored byte-identical",
+  "entrySha256": "5dc18a064352014f169e3f3c7b4b4c82234d1b2548ae6084223b743025106a51",
+  "manifestOriginalSha256": "f30e7e466040079e1d46f9fa8a67ccdd1737581d7f9a12b34df4a9f5506e0ebb",
+  "lockSha256": "926ebbd38ea24f0f9af109e8504bf9d5b5f0b810ef34ab0ab380c6d99298cfc1",
+  "platforms": [],
+  "execution": "JS/Hermes compilation only; native rendering, provider, GPS NOT EXECUTED",
+  "nativeConfig": "Not changed; no plugin activation/prebuild/permissions/APK",
+  "failedLogSha256": "bd808353ab24762cd7239432a915cd15845875fbbe622dfd0f156666bb371e76",
+  "error": "EXPO_EXPORT_FAILED:android:1",
+  "manifestRestoredSha256": "f30e7e466040079e1d46f9fa8a67ccdd1737581d7f9a12b34df4a9f5506e0ebb",
+  "manifestRestoredByteIdentical": true
+}

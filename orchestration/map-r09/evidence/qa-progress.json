@@ -1,0 +1,738 @@
+{
+  "recordedAt": "2026-11-18T08:48:31.921189+00:00",
+  "candidate": "b50a6ffca2682fa80da5abfa84512f57625b9175",
+  "runtime": "Node24.22.1",
+  "newTargeted": {
+    "tests": 30,
+    "pass": 30,
+    "fail": 0,
+    "skip": 0,
+    "composition": "7actualTSX hookhost(no native)+7model+12contractsGPSprovider+4presentation",
+    "CRegression": "AdditionalconfiguredstopCstart/endbothdirections+UIroleCfocus passed in final424"
+  },
+  "fullMobile": {
+    "finalSourceWithCRegression": "270bb5010b1f304cdd1bd9cb19220990724d697b",
+    "tests": 424,
+    "pass": 424,
+    "fail": 0,
+    "skip": 0,
+    "durationMs": 3147.554608,
+    "processPermission": "Existing child icon-generator execution allowed; checks unchanged",
+    "assetsAndAppConfig": "Byte-identical to HEAD before/after",
+    "sourceCodeAndTestIdentityAfterRuntimeFix": "NoapplicationTS/TSX/testchanges after270bb50; only QAprobescript/docs +exactexisting@babel/runtime7.29.14 publicdependency/lockimporter; actualhelper/exportscoverthatnewbinding"
+  },
+  "actualSDKTypes": "Full application TypeScript plus installed11.5.1 positive/negative declarationcontract PASS",
+  "plugin": "Pure actualSDKhelper proposal PASS; appconfig unchanged/inactive",
+  "exportAttempt": {
+    "method": "ActualExpoCLI temporaryretainedmapmain",
+    "android": "FAIL missing direct @babel/runtime/helpers/asyncToGenerator",
+    "ios": "NOTRUN afterAndroidfailure",
+    "manifestRestoredByteIdentical": true,
+    "resourceFloor": "not breached70MiB/12999inodes",
+    "receipt": "map-expo-exports.json",
+    "concreteFix": "Root approved Android-owned directpromotion of existinglocked7.29.14 only; pendingcommit/review, no unchangedretry"
+  },
+  "knownInitialVerificationErrors": [
+    "Custom hook harness child traversal recursion corrected; GPS fixture missing timestamp corrected; await scheduled turn corrected; no product changes for these harness errors",
+    "Earlier full423 had422PASS1sandboxEPERM; afterfinalCregression andproperchildprocess permission424PASS"
+  ],
+  "restrictions": [
+    "NO PUSH",
+    "NO APK/nativeprebuild/pluginactivation/permissions",
+    "No owner-approved provider; registryEMPTY",
+    "R11+ prohibited",
+    "Node22/newnativephysicalrender UNVERIFIED"
+  ],
+  "limits": "UNKNOWN",
+  "logs": {
+    "targeted": {
+      "localPath": "/tmp/onay-r10-targeted-final.log",
+      "sha256": "3f21004e975692ec1309edaed5361407d3e7ee169ded8151666bcbe9d76e2640"
+    },
+    "staleActionRed": {
+      "localPath": "/tmp/onay-r10-stale-action-red.log",
+      "sha256": "bd93d3bb50e1290ef151f996cc454db6c392ce948932485eb80a181abab9a92a"
+    },
+    "full": {
+      "localPath": "/tmp/onay-r09-r10-mobile-final.log",
+      "sha256": "22323009902d0801a4e0ae2477a221e0b974c5a5a8a967f4898d3ad4a37a9e14"
+    },
+    "export": {
+      "localPath": "/tmp/onay-map-expo-exports.log",
+      "sha256": "27675799404926afb5c82dc38e85ca8807e856e99af79db17fa237a9180ac7de"
+    }
+  },
+  "status": "LOCAL_SOURCE_AND_JS_VERIFIED; NATIVE/PROVIDER/NEWPERMISSIONS/NODE22 BLOCKED_OR_UNVERIFIED",
+  "exportSuccess": {
+    "method": "Actual Expo CLI export with temporary map-only package main, restored byte-identical",
+    "physicalProject": "/workspace/onay-worktrees/phase2-android/mobile/tezjet-app",
+    "validationBranch": "map-r09-export",
+    "validationHead": "6bcd7890c261d8f7718eacd58ac6f6fb8a9ac16b",
+    "integrationSourceHead": "b50a6ffca2682fa80da5abfa84512f57625b9175",
+    "entireMobileTreeIdentityBeforeAndAfter": "PASS",
+    "manifestRestoredByteIdentical": true,
+    "platforms": [
+      {
+        "platform": "android",
+        "status": "PASS",
+        "command": "node node_modules/expo/bin/cli export --platform android --max-workers 1 --source-maps --output-dir <owned temporary output>",
+        "exit": 0,
+        "sourceCount": 573,
+        "sdkSourceCount": 68,
+        "files": [
+          {
+            "path": "_expo/static/js/android/-ef4369fa11519c59019937b0920c7c11.hbc",
+            "bytes": 1044956,
+            "sha256": "fa1fbf465a464cda719a85f3cc16240ca9ca85a90aad6677c19d964d8dc8a712"
+          },
+          {
+            "path": "_expo/static/js/android/-ef4369fa11519c59019937b0920c7c11.hbc.map",
+            "bytes": 4261761,
+            "sha256": "8d84c569337bd6a2b060f461bf1c307ccaaa2813ceda6cf3a875574b1814e10c"
+          },
+          {
+            "path": "assets/6f2de294aef65b2911257d6bee235a35",
+            "bytes": 258,
+            "sha256": "340db105985a026666d1d0dc557327de9a9d86c24e124ebf51f5bb095a6251c2"
+          },
+          {
+            "path": "assets/7b43dbcacb8cbe975e8cb4ee0bdd7e68",
+            "bytes": 687,
+            "sha256": "23f7e613855954b34fd7959f525544f344ae1fe4699988f60932eba3ebcba88c"
+          },
+          {
+            "path": "assets/8ff3cff48567582b059717832767bb08",
+            "bytes": 405,
+            "sha256": "9dc5451b4a15b9109ca40dd8f628033665d15e3fe2a007385c37f60468a3c8f7"
+          },
+          {
+            "path": "metadata.json",
+            "bytes": 333,
+            "sha256": "9796ae619b67732bf3bb71c0997f50a1f9be72efccb85caa6c4c414a8eb0dd58"
+          }
+        ],
+        "logSha256": "1c4203b639d4c891b1dea916b2452c706d772bb11af9af72f57144e8f810e9ab",
+        "resourceFloor": "PASS"
+      },
+      {
+        "platform": "ios",
+        "status": "PASS",
+        "command": "node node_modules/expo/bin/cli export --platform ios --max-workers 1 --source-maps --output-dir <owned temporary output>",
+        "exit": 0,
+        "sourceCount": 575,
+        "sdkSourceCount": 68,
+        "files": [
+          {
+            "path": "_expo/static/js/ios/-810cc8af7edbc793be90e824ae2d2220.hbc",
+            "bytes": 1040156,
+            "sha256": "ba78f25580fe5472d032898b38c2433d75b100691fb4d586ba6029d7dcd2b31d"
+          },
+          {
+            "path": "_expo/static/js/ios/-810cc8af7edbc793be90e824ae2d2220.hbc.map",
+            "bytes": 4245287,
+            "sha256": "d06cf5cd61e4cd98df2d77faa33926a19dc02da4eb248b919dea6c5a78372f56"
+          },
+          {
+            "path": "assets/6f2de294aef65b2911257d6bee235a35",
+            "bytes": 258,
+            "sha256": "340db105985a026666d1d0dc557327de9a9d86c24e124ebf51f5bb095a6251c2"
+          },
+          {
+            "path": "assets/7b43dbcacb8cbe975e8cb4ee0bdd7e68",
+            "bytes": 687,
+            "sha256": "23f7e613855954b34fd7959f525544f344ae1fe4699988f60932eba3ebcba88c"
+          },
+          {
+            "path": "assets/8ff3cff48567582b059717832767bb08",
+            "bytes": 405,
+            "sha256": "9dc5451b4a15b9109ca40dd8f628033665d15e3fe2a007385c37f60468a3c8f7"
+          },
+          {
+            "path": "metadata.json",
+            "bytes": 325,
+            "sha256": "b6548087e9dece5504b4af6031b06475e317cf4c13ce3baa2ca35dfd15ab3b7d"
+          }
+        ],
+        "logSha256": "29fc26ab561a649810def162ae302402279a50a22d885789c2c0a17565de1f82",
+        "resourceFloor": "PASS"
+      }
+    ],
+    "receipt": "map-expo-physical-graph.json",
+    "runtimeExecution": "NOTRUN nativeMapLibre/renderer/provider/GPS",
+    "cleanup": "Onlynewprobeentry/tempoutputs; outputhashproofsavedBEFOREcleanup; sharedcaches/depsnotremoved"
+  },
+  "postFixIntegrationFailure": {
+    "receipt": "map-expo-exports-final.json",
+    "classification": "QAout-of-rootnode_modules topology, notunchangedproductresolution",
+    "actualMetroProof": {
+      "indexedFiles": 554,
+      "helperPhysicalExists": true,
+      "helperNodeResolve": "PASS",
+      "helperMetroIndexed": false,
+      "sdkIndexed": 0,
+      "defaultResolverConfig": "Preserved noaliases/tempwatchFolders",
+      "resolution": "Source-identicalexistingAndroidworktree withphysicalinstalledgraph; no reinstall/newworktree/vendorcopy"
+    }
+  },
+  "runtimeDependencyFix": {
+    "origin": "bc69b052b09228c73aee9c5233e65bdf1be388b1",
+    "integrated": "b50a6ffca2682fa80da5abfa84512f57625b9175",
+    "change": "Directexistinglocked@babel/runtime7.29.14 +lockimporterONLY; package/snapshotresolutionidentical",
+    "independentProof": "Appbarehelperresolve+async-yield/caught/propagatedrejectionPASS",
+    "Security": "ExactLOCALAPPROVE"
+  },
+  "resources": {
+    "freeBytesFinal": 70062080,
+    "floorBytes": 52428800,
+    "freeInodesFinal": 12744,
+    "floorInodes": 4000
+  },
+  "normalAppExports": {
+    "sourceSha": "6bcd7890c261d8f7718eacd58ac6f6fb8a9ac16b",
+    "node": "v24.22.1",
+    "method": "Actual Expo CLI normal expo-router/entry, unchanged package main, no source maps",
+    "manifestOriginalSha256": "1551223a43759887bb6a532be3adb8006407e2004e912ab01bb08223f0c8380f",
+    "lockSha256": "93e6458e4b24d4bc8771ad861368d5e0d062ad4724f57f108c79bf85e5a7b0da",
+    "runtimeExecution": "NOTRUN native/device/provider/GPS; JS/Hermes compilation only",
+    "platforms": [
+      {
+        "platform": "android",
+        "status": "PASS",
+        "exit": 0,
+        "command": "node node_modules/expo/bin/cli export --platform android --max-workers 1 --output-dir <owned temporary output>",
+        "previewMode": "ONAY_DEMO_PREVIEW=false ordinary app entry; no live server/device execution",
+        "files": [
+          {
+            "path": "_expo/static/js/android/entry-a1564ee4528026753da2d2ab066913d6.hbc",
+            "bytes": 3168090,
+            "sha256": "b49f06d7b9cc998b5223d0572c5c159f91f76d5ca11aa771901f6094ca42df94"
+          },
+          {
+            "path": "assets/017bc6ba3fc25503e5eb5e53826d48a8",
+            "bytes": 9456,
+            "sha256": "6deca32b56b97fa1fa87facd6996b46cc45190a553400e7febdf1d2093099b57"
+          },
+          {
+            "path": "assets/02bc1fa7c0313217bde2d65ccbff40c9",
+            "bytes": 167,
+            "sha256": "ffa7ee45b76405ba73921495008f7d68c9de6395f4b6941db063465f6e382320"
+          },
+          {
+            "path": "assets/069d99eb1fa6712c0b9034a58c6b57dd",
+            "bytes": 483,
+            "sha256": "5300f50be3659d17d8cee868ec4e6c0d3f4e89944fd5899d3c20f6a767a045f5"
+          },
+          {
+            "path": "assets/0747a1317bbe9c6fc340b889ef8ab3ae",
+            "bytes": 332,
+            "sha256": "2325c53a73e54c438cbbc60dffdd8b513d471ba42e2f56713ef404b95e0ca1fc"
+          },
+          {
+            "path": "assets/0a328cd9c1afd0afe8e3b1ec5165b1b4",
+            "bytes": 653,
+            "sha256": "9adb8c5efca932e2b732b293da813bd2e31952263056bce9e2517fec0f0b6a76"
+          },
+          {
+            "path": "assets/1089c0a294f523e6a129cd68220f0fb5",
+            "bytes": 313,
+            "sha256": "659c205c012fbb9e9b8c81b25839bca85d6368e4b4eaa87542451bad8a48fb47"
+          },
+          {
+            "path": "assets/1190ab078c57159f4245a328118fcd9a",
+            "bytes": 201,
+            "sha256": "cbdf9213e55f65c48d076acd8423b7c9aee4f1b81101ff6c95a38c4cd8a86461"
+          },
+          {
+            "path": "assets/19eeb73b9593a38f8e9f418337fc7d10",
+            "bytes": 138,
+            "sha256": "a69a2edb5b6c60b8433d5b6d23c69f520ccd8a602f3f60e7996e489718bc175c"
+          },
+          {
+            "path": "assets/2060292adc2dce7dfaa61523ed262e8c",
+            "bytes": 995,
+            "sha256": "8c2c39e7823f60ef4e84e7cc4fc762dc629564dc4fe8eb97a0bb756855911e43"
+          },
+          {
+            "path": "assets/20e71bdf79e3a97bf55fd9e164041578",
+            "bytes": 4752,
+            "sha256": "efc79da3c4c97dfb1571bff6202958ab0529c5aa31e8392600578b3e359d1447"
+          },
+          {
+            "path": "assets/2281810f8427889f443e50d7437334bd",
+            "bytes": 923,
+            "sha256": "b92365b5d103582a5fe8134a8e9ace1419472f7027a4157e48e5b2e2e61ab867"
+          },
+          {
+            "path": "assets/26daa2073ab9f0a22e172e57a117ac6c",
+            "bytes": 1625,
+            "sha256": "c105d2c02897a1e6b0b5fd01f8ef9c5ea12663c27cfb48e282d0893f4aaa591d"
+          },
+          {
+            "path": "assets/28145f59cf160a21ec56c9e31a75cb9e",
+            "bytes": 529,
+            "sha256": "6934bf020ee47524d5d4dfdef29e208c18ab7530660b5309f42d80cd275113dc"
+          },
+          {
+            "path": "assets/286d67d3f74808a60a78d3ebf1a5fb57",
+            "bytes": 928,
+            "sha256": "5d075e0c287c4f4441b5b5c8fc7ea5cd27c11bb617ecea09755955bcb1889083"
+          },
+          {
+            "path": "assets/286f16b8834c07a957b23b1182cb0652",
+            "bytes": 39837,
+            "sha256": "f98d52db2f961682cdc64b4252a346430526242da56b48746ec6c95b049d4604"
+          },
+          {
+            "path": "assets/35ba0eaec5a4f5ed12ca16fabeae451d",
+            "bytes": 207,
+            "sha256": "84cf5eb3b20250f69e0e4733beb4da5f417f0682892a5ad1b5e62570753c21b1"
+          },
+          {
+            "path": "assets/3af1d258f095299ee8985fc7979839d4",
+            "bytes": 1680,
+            "sha256": "d77003e76549cca6a8a0a1e7dbba1832d514ee83a08980aba02b706103626239"
+          },
+          {
+            "path": "assets/3b41f44e7710e8d522eba1d7cb93060e",
+            "bytes": 862,
+            "sha256": "b207ca74b626724b51fd203400d28a7d7a188e149aade8461246016d048ecec9"
+          },
+          {
+            "path": "assets/3c0ea054b24956b6744f127333e0c43d",
+            "bytes": 730,
+            "sha256": "dbf1b5062bdd6efc79cddb680cb92dce84d8e89c34bc286ac11cd085ccea03a9"
+          },
+          {
+            "path": "assets/3cd68ccdb8938e3711da2e8831b85493",
+            "bytes": 645,
+            "sha256": "c86bb485eee687e06c500fc4234f51a6784b4530c2ae11d0c76481110bce3105"
+          },
+          {
+            "path": "assets/3f1cd9b1f72e3cc5764b95defdf133bd",
+            "bytes": 1394,
+            "sha256": "d5120e6d668ff1675c2535731ad99b52cf58855e206933b71b05b2e893d30c98"
+          },
+          {
+            "path": "assets/40fd1ad2ee67c7ea3662b68b6b7f41ab",
+            "bytes": 957,
+            "sha256": "d2241764d637a1e30b644c2f686039857dc661e5e41aed405bc40252c10708cb"
+          },
+          {
+            "path": "assets/412dd9275b6b48ad28f5e3d81bb1f626",
+            "bytes": 465,
+            "sha256": "acf691957a3bcce7d195856dce98a5cf14dce10bea28aa5c10b3550c078e23b5"
+          },
+          {
+            "path": "assets/4403c6117ec30c859bc95d70ce4a71d3",
+            "bytes": 258,
+            "sha256": "ba722fb24bff0a4c52e656cdf205deac5c5df85e5bae2bf6d30713bd50c6d5f7"
+          },
+          {
+            "path": "assets/4dbec280f5bbd4bb74cf4fb6fc2401f3",
+            "bytes": 1803,
+            "sha256": "3b3d0ca2613b60b9e87164b3ec8e588882d516525f180eed5859987f9bbf9087"
+          },
+          {
+            "path": "assets/61ca7e64b7d605716c57706cef640b9a",
+            "bytes": 220,
+            "sha256": "d03a5cd7a66ef10c5147916f9d5878b2d0a0a5ad46f405a31cd9967efaa55afd"
+          },
+          {
+            "path": "assets/6466c73fcf460050e1e4c7fc6a6fb98b",
+            "bytes": 1638,
+            "sha256": "c0d80251e598274bc13f69bf3815b71133f5f0caea01938c47e687681ddeb635"
+          },
+          {
+            "path": "assets/6cc76e31ca98faab75e126445619c2bc",
+            "bytes": 931,
+            "sha256": "4b5de4c28184309d5e3babf8a741f615f8841671d33fb62d087e75005281a34b"
+          },
+          {
+            "path": "assets/6d2fdb8cf7be86199ececac5f51b40e4",
+            "bytes": 956,
+            "sha256": "fcf5515d9c223c64a9d8cd63d3455e5f99a7b52b05ef54b306cb613e4cc82e13"
+          },
+          {
+            "path": "assets/778ffc9fe8773a878e9c30a6304784de",
+            "bytes": 100,
+            "sha256": "8b61a4c7ef70dc92753f0494976482f66fd4150ec23dfc772ab65e10373afa55"
+          },
+          {
+            "path": "assets/78c625386b4d0690b421eb0fc78f7b9c",
+            "bytes": 266,
+            "sha256": "d05c9d30d79f45a78e5585a2e7ec67c6a06a883dd9137e1d5059e8c87b33ce76"
+          },
+          {
+            "path": "assets/92c701af3564ef6688ea69a91b49f745",
+            "bytes": 750,
+            "sha256": "56e2913e8b8469f8b0fe61f7f4b0b15c8b8561a1992b7c458264ad7f0aa6ebd7"
+          },
+          {
+            "path": "assets/a93aea2b0e076a5b5a7bad7b2fba5e55",
+            "bytes": 1077,
+            "sha256": "6263a501e92516bfd46d2bf55bb443f25a51d3af466eea2725efb15c3e09ec6f"
+          },
+          {
+            "path": "assets/a9e3bbddb9ff3dd01bcc4a29f1915b50",
+            "bytes": 720,
+            "sha256": "fddcd4182468c2030a38244e1c8426f10c2689897feda52e3151ab3564adcc83"
+          },
+          {
+            "path": "assets/ab19f4cbc543357183a20571f68380a3",
+            "bytes": 364,
+            "sha256": "27f4d229d440925bf7212d5dfffa45d596b2c7b3bb2905c96b839b2081a1dbeb"
+          },
+          {
+            "path": "assets/aff2c65b39a296d4f7e96d0f58169170",
+            "bytes": 334,
+            "sha256": "ab5613d2ce70fa67c5926e831353664945199fc195fa6fe76c5fe3cec452e31a"
+          },
+          {
+            "path": "assets/b4314b92d632bc5b25352fa44f9930d6",
+            "bytes": 468,
+            "sha256": "7ad662600c3744fde9769b78d4078202395b2109ad7f705a2ec1ba62037bb968"
+          },
+          {
+            "path": "assets/b7bc8d9f548aa2713c65b8a9c1e2f5fa",
+            "bytes": 383,
+            "sha256": "6d28b90c0930ba45c2751bd006a2d071dce71cdcc0e1690316d6776d26a46a4e"
+          },
+          {
+            "path": "assets/bda0e42cf0b461b0ab27de1f5297bbfc",
+            "bytes": 1721,
+            "sha256": "b26031739176049e201a58c26e0141577e6aa1409a03973eb58c73e64529af0d"
+          },
+          {
+            "path": "assets/c3273c9e5321f20d1e42c2efae2578c4",
+            "bytes": 728,
+            "sha256": "6c8f11bfd1c7e22769dc135c16ecd0e053bb55554da88b9611d9cf71d12136f1"
+          },
+          {
+            "path": "assets/c79c3606a1cf168006ad3979763c7e0c",
+            "bytes": 134,
+            "sha256": "906666dd689346ada232ce3689adef907b4257fa1b593f03638d2b9497f64884"
+          },
+          {
+            "path": "assets/d00573d1b92fa4df93dedf3af4faeba0",
+            "bytes": 1402,
+            "sha256": "a96a27340238d222e4d2447ad6ef5d9971913cac1220c8f59dd7a784adf627ad"
+          },
+          {
+            "path": "assets/d03e86c1b89148736ad7bea6862184cb",
+            "bytes": 288,
+            "sha256": "e2f3680129f1ae3c1d9a7c5771f2e165e130955b7a088699ea8de82c585023c0"
+          },
+          {
+            "path": "assets/d1ea1496f9057eb392d5bbf3732a61b7",
+            "bytes": 469,
+            "sha256": "c15ec72a74d13957211808313d5c35deb7f7606c6d22dbddceb0000d4e0547ad"
+          },
+          {
+            "path": "assets/d84e297c3b3e49a614248143d53e40ca",
+            "bytes": 141,
+            "sha256": "b1bc1810ca23e2c38cd76971c43591d726161061240d8b792b05757196ddb528"
+          },
+          {
+            "path": "assets/d8b800c443b8972542883e0b9de2bdc6",
+            "bytes": 188,
+            "sha256": "708a79cf561b8a2a4850ce0254584d3a5231046be08fb7fadf4b6edfdb31178b"
+          },
+          {
+            "path": "assets/d8e7601e3df962f83c62371ac14964d8",
+            "bytes": 502,
+            "sha256": "c4e54e6a0a7de636aa153378fbc62ea4a41695bfedf807f90df7b18ffd733f67"
+          },
+          {
+            "path": "assets/e0c46b6b5d25c1164c776b9b3550f45b",
+            "bytes": 1512,
+            "sha256": "3f86f70aa6eaa79c26246e1ca47ef34903c8162a9494ef02e561f0510bdb80cf"
+          },
+          {
+            "path": "metadata.json",
+            "bytes": 3299,
+            "sha256": "b7a77be20c608e25e04b41b7cbfa4741ac0e178ee247241f1f5d350d15692278"
+          }
+        ],
+        "logSha256": "1c870c21456d22832f9a5d57c957a22c359780488864d5fe1b584fdf19521b57",
+        "resourceFloor": "PASS"
+      },
+      {
+        "platform": "ios",
+        "status": "PASS",
+        "exit": 0,
+        "command": "node node_modules/expo/bin/cli export --platform ios --max-workers 1 --output-dir <owned temporary output>",
+        "previewMode": "ONAY_DEMO_PREVIEW=false ordinary app entry; no live server/device execution",
+        "files": [
+          {
+            "path": "_expo/static/js/ios/entry-21b7275bd6e812e990826ea9c3f21187.hbc",
+            "bytes": 3170653,
+            "sha256": "f806017e7aad1cf601e88efb3059826172e8cfaba3698b5e580a7c655771e6f4"
+          },
+          {
+            "path": "assets/017bc6ba3fc25503e5eb5e53826d48a8",
+            "bytes": 9456,
+            "sha256": "6deca32b56b97fa1fa87facd6996b46cc45190a553400e7febdf1d2093099b57"
+          },
+          {
+            "path": "assets/0747a1317bbe9c6fc340b889ef8ab3ae",
+            "bytes": 332,
+            "sha256": "2325c53a73e54c438cbbc60dffdd8b513d471ba42e2f56713ef404b95e0ca1fc"
+          },
+          {
+            "path": "assets/0a328cd9c1afd0afe8e3b1ec5165b1b4",
+            "bytes": 653,
+            "sha256": "9adb8c5efca932e2b732b293da813bd2e31952263056bce9e2517fec0f0b6a76"
+          },
+          {
+            "path": "assets/0ea69b5077e7c4696db85dbcba75b0e1",
+            "bytes": 761,
+            "sha256": "3ddd0773ed27e23d25789f301731b3ac455ad8be5aa27a0a1b838f89c6d27225"
+          },
+          {
+            "path": "assets/1089c0a294f523e6a129cd68220f0fb5",
+            "bytes": 313,
+            "sha256": "659c205c012fbb9e9b8c81b25839bca85d6368e4b4eaa87542451bad8a48fb47"
+          },
+          {
+            "path": "assets/1190ab078c57159f4245a328118fcd9a",
+            "bytes": 201,
+            "sha256": "cbdf9213e55f65c48d076acd8423b7c9aee4f1b81101ff6c95a38c4cd8a86461"
+          },
+          {
+            "path": "assets/19eeb73b9593a38f8e9f418337fc7d10",
+            "bytes": 138,
+            "sha256": "a69a2edb5b6c60b8433d5b6d23c69f520ccd8a602f3f60e7996e489718bc175c"
+          },
+          {
+            "path": "assets/2060292adc2dce7dfaa61523ed262e8c",
+            "bytes": 995,
+            "sha256": "8c2c39e7823f60ef4e84e7cc4fc762dc629564dc4fe8eb97a0bb756855911e43"
+          },
+          {
+            "path": "assets/20e71bdf79e3a97bf55fd9e164041578",
+            "bytes": 4752,
+            "sha256": "efc79da3c4c97dfb1571bff6202958ab0529c5aa31e8392600578b3e359d1447"
+          },
+          {
+            "path": "assets/2281810f8427889f443e50d7437334bd",
+            "bytes": 923,
+            "sha256": "b92365b5d103582a5fe8134a8e9ace1419472f7027a4157e48e5b2e2e61ab867"
+          },
+          {
+            "path": "assets/26daa2073ab9f0a22e172e57a117ac6c",
+            "bytes": 1625,
+            "sha256": "c105d2c02897a1e6b0b5fd01f8ef9c5ea12663c27cfb48e282d0893f4aaa591d"
+          },
+          {
+            "path": "assets/28145f59cf160a21ec56c9e31a75cb9e",
+            "bytes": 529,
+            "sha256": "6934bf020ee47524d5d4dfdef29e208c18ab7530660b5309f42d80cd275113dc"
+          },
+          {
+            "path": "assets/286f16b8834c07a957b23b1182cb0652",
+            "bytes": 39837,
+            "sha256": "f98d52db2f961682cdc64b4252a346430526242da56b48746ec6c95b049d4604"
+          },
+          {
+            "path": "assets/2d0a9133e39524f138be6d4db9f4851f",
+            "bytes": 809,
+            "sha256": "92ed8176ac8cb44362a5fc6a3703626a0006ac6b7cb272ee99f5850262ec070e"
+          },
+          {
+            "path": "assets/3af1d258f095299ee8985fc7979839d4",
+            "bytes": 1680,
+            "sha256": "d77003e76549cca6a8a0a1e7dbba1832d514ee83a08980aba02b706103626239"
+          },
+          {
+            "path": "assets/3b41f44e7710e8d522eba1d7cb93060e",
+            "bytes": 862,
+            "sha256": "b207ca74b626724b51fd203400d28a7d7a188e149aade8461246016d048ecec9"
+          },
+          {
+            "path": "assets/3c0ea054b24956b6744f127333e0c43d",
+            "bytes": 730,
+            "sha256": "dbf1b5062bdd6efc79cddb680cb92dce84d8e89c34bc286ac11cd085ccea03a9"
+          },
+          {
+            "path": "assets/3cd68ccdb8938e3711da2e8831b85493",
+            "bytes": 645,
+            "sha256": "c86bb485eee687e06c500fc4234f51a6784b4530c2ae11d0c76481110bce3105"
+          },
+          {
+            "path": "assets/3f1cd9b1f72e3cc5764b95defdf133bd",
+            "bytes": 1394,
+            "sha256": "d5120e6d668ff1675c2535731ad99b52cf58855e206933b71b05b2e893d30c98"
+          },
+          {
+            "path": "assets/40fd1ad2ee67c7ea3662b68b6b7f41ab",
+            "bytes": 957,
+            "sha256": "d2241764d637a1e30b644c2f686039857dc661e5e41aed405bc40252c10708cb"
+          },
+          {
+            "path": "assets/412dd9275b6b48ad28f5e3d81bb1f626",
+            "bytes": 465,
+            "sha256": "acf691957a3bcce7d195856dce98a5cf14dce10bea28aa5c10b3550c078e23b5"
+          },
+          {
+            "path": "assets/4dbec280f5bbd4bb74cf4fb6fc2401f3",
+            "bytes": 1803,
+            "sha256": "3b3d0ca2613b60b9e87164b3ec8e588882d516525f180eed5859987f9bbf9087"
+          },
+          {
+            "path": "assets/61ca7e64b7d605716c57706cef640b9a",
+            "bytes": 220,
+            "sha256": "d03a5cd7a66ef10c5147916f9d5878b2d0a0a5ad46f405a31cd9967efaa55afd"
+          },
+          {
+            "path": "assets/6466c73fcf460050e1e4c7fc6a6fb98b",
+            "bytes": 1638,
+            "sha256": "c0d80251e598274bc13f69bf3815b71133f5f0caea01938c47e687681ddeb635"
+          },
+          {
+            "path": "assets/6cc76e31ca98faab75e126445619c2bc",
+            "bytes": 931,
+            "sha256": "4b5de4c28184309d5e3babf8a741f615f8841671d33fb62d087e75005281a34b"
+          },
+          {
+            "path": "assets/6d2fdb8cf7be86199ececac5f51b40e4",
+            "bytes": 956,
+            "sha256": "fcf5515d9c223c64a9d8cd63d3455e5f99a7b52b05ef54b306cb613e4cc82e13"
+          },
+          {
+            "path": "assets/78c625386b4d0690b421eb0fc78f7b9c",
+            "bytes": 266,
+            "sha256": "d05c9d30d79f45a78e5585a2e7ec67c6a06a883dd9137e1d5059e8c87b33ce76"
+          },
+          {
+            "path": "assets/7d40544b395c5949f4646f5e150fe020",
+            "bytes": 290,
+            "sha256": "2cdfeb8e5ccde7976f7012fb8cce73af2229029ee21d4f1509fed114871c6cd8"
+          },
+          {
+            "path": "assets/92c701af3564ef6688ea69a91b49f745",
+            "bytes": 750,
+            "sha256": "56e2913e8b8469f8b0fe61f7f4b0b15c8b8561a1992b7c458264ad7f0aa6ebd7"
+          },
+          {
+            "path": "assets/a132ecc4ba5c1517ff83c0fb321bc7fc",
+            "bytes": 405,
+            "sha256": "2b7443a9a58e92ca11a575bdc11598615a57dde305cd8ce70d602606b302cd98"
+          },
+          {
+            "path": "assets/a93aea2b0e076a5b5a7bad7b2fba5e55",
+            "bytes": 1077,
+            "sha256": "6263a501e92516bfd46d2bf55bb443f25a51d3af466eea2725efb15c3e09ec6f"
+          },
+          {
+            "path": "assets/a9e3bbddb9ff3dd01bcc4a29f1915b50",
+            "bytes": 720,
+            "sha256": "fddcd4182468c2030a38244e1c8426f10c2689897feda52e3151ab3564adcc83"
+          },
+          {
+            "path": "assets/ab19f4cbc543357183a20571f68380a3",
+            "bytes": 364,
+            "sha256": "27f4d229d440925bf7212d5dfffa45d596b2c7b3bb2905c96b839b2081a1dbeb"
+          },
+          {
+            "path": "assets/aff2c65b39a296d4f7e96d0f58169170",
+            "bytes": 334,
+            "sha256": "ab5613d2ce70fa67c5926e831353664945199fc195fa6fe76c5fe3cec452e31a"
+          },
+          {
+            "path": "assets/b4314b92d632bc5b25352fa44f9930d6",
+            "bytes": 468,
+            "sha256": "7ad662600c3744fde9769b78d4078202395b2109ad7f705a2ec1ba62037bb968"
+          },
+          {
+            "path": "assets/b7bc8d9f548aa2713c65b8a9c1e2f5fa",
+            "bytes": 383,
+            "sha256": "6d28b90c0930ba45c2751bd006a2d071dce71cdcc0e1690316d6776d26a46a4e"
+          },
+          {
+            "path": "assets/bda0e42cf0b461b0ab27de1f5297bbfc",
+            "bytes": 1721,
+            "sha256": "b26031739176049e201a58c26e0141577e6aa1409a03973eb58c73e64529af0d"
+          },
+          {
+            "path": "assets/d00573d1b92fa4df93dedf3af4faeba0",
+            "bytes": 1402,
+            "sha256": "a96a27340238d222e4d2447ad6ef5d9971913cac1220c8f59dd7a784adf627ad"
+          },
+          {
+            "path": "assets/d03e86c1b89148736ad7bea6862184cb",
+            "bytes": 288,
+            "sha256": "e2f3680129f1ae3c1d9a7c5771f2e165e130955b7a088699ea8de82c585023c0"
+          },
+          {
+            "path": "assets/d1ea1496f9057eb392d5bbf3732a61b7",
+            "bytes": 469,
+            "sha256": "c15ec72a74d13957211808313d5c35deb7f7606c6d22dbddceb0000d4e0547ad"
+          },
+          {
+            "path": "assets/d62ddc38b69aff346c20a28774933d6a",
+            "bytes": 839,
+            "sha256": "b434a7cf18c2d4ce747c70942ea2fee2d4412d93967ed92b372f810bb9261ea5"
+          },
+          {
+            "path": "assets/d84e297c3b3e49a614248143d53e40ca",
+            "bytes": 141,
+            "sha256": "b1bc1810ca23e2c38cd76971c43591d726161061240d8b792b05757196ddb528"
+          },
+          {
+            "path": "assets/d8b800c443b8972542883e0b9de2bdc6",
+            "bytes": 188,
+            "sha256": "708a79cf561b8a2a4850ce0254584d3a5231046be08fb7fadf4b6edfdb31178b"
+          },
+          {
+            "path": "assets/d8e7601e3df962f83c62371ac14964d8",
+            "bytes": 502,
+            "sha256": "c4e54e6a0a7de636aa153378fbc62ea4a41695bfedf807f90df7b18ffd733f67"
+          },
+          {
+            "path": "assets/dad2fa9f4394a630f0f9a0d6dabd44bc",
+            "bytes": 317,
+            "sha256": "dc56b976bd45638e1125f6689743525e6886ae0bef2c8f4651994833685a831f"
+          },
+          {
+            "path": "assets/e0c46b6b5d25c1164c776b9b3550f45b",
+            "bytes": 1512,
+            "sha256": "3f86f70aa6eaa79c26246e1ca47ef34903c8162a9494ef02e561f0510bdb80cf"
+          },
+          {
+            "path": "assets/f3a81967828232c893d547162e922764",
+            "bytes": 589,
+            "sha256": "ef13fc0dfc52ec23817585fd7e109fbdf593a3b2549c40ce71ac9b0eda12cc2c"
+          },
+          {
+            "path": "metadata.json",
+            "bytes": 3291,
+            "sha256": "14a7d685f73fc269e69620ab85c1ad1a7e952c011a4aac88996f20d55a7d0dc5"
+          }
+        ],
+        "logSha256": "60fa9d6d23a80f67cddc7d52556d93c3fe4cfca97b377ed7f45f5620f271d8e0",
+        "resourceFloor": "PASS"
+      }
+    ],
+    "manifestUnchangedByteIdentical": true
+  },
+  "mobileTreeIdentity": {
+    "integrationSource": "b50a6ffca2682fa80da5abfa84512f57625b9175",
+    "physicalGraphProbe": "6bcd7890c261d8f7718eacd58ac6f6fb8a9ac16b",
+    "tree": "02811d399f03170f7953b4acb0da3b4799291ec4",
+    "entireTrackedMobileBeforeAndAfter": "BYTE_IDENTICAL",
+    "probeWorkingTree": "CLEAN"
+  },
+  "resourcesFinal": {
+    "freeBytes": 69992448,
+    "freeInodes": 12739,
+    "floor": "50MiB/4000inodes never breached"
+  },
+  "remainingVerification": {
+    "Node22newGraph": "UNVERIFIED",
+    "newSDKDependencyAudit": "NOTRUN; no assumption inherited R05 finding inventory is complete",
+    "nativeGradleBuild/MergedManifest/PhysicalRender/GPS": "UNVERIFIED; separatelyowner-authorizedpermissions/nativebuildneeded",
+    "providerStyleAndCascadingResourcePolicy": "BLOCKED owner choice; productionregistryEMPTY",
+    "R11plus": "NOTAUTHORIZED"
+  },
+  "remotePublication": "NO PUSH; remotePR110stillbaseline d647; thesearelocalchecksnoCIclaims"
+}
