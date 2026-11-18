@@ -97,3 +97,27 @@ stop guard was missing; that command did not run. The guarded alternative
 addressed that specific resource risk and was approved. The later audit approval
 failed on usage quota, not an unsafe-action determination; it was not retried or
 bypassed. Remaining execution quota is UNKNOWN.
+
+## Retained map-entry Babel runtime correction
+
+The subsequent actual Expo CLI map-entry export exposed an application-level
+`@babel/runtime/helpers/asyncToGenerator` resolution failure. RN privately had
+runtime 7.29.14, but that did not make its bare helper available to application
+source. The same MODULE_NOT_FOUND was reproduced in this SDK worktree, separately
+from Integration's retained map entry.
+
+Promoted the **already locked** `@babel/runtime@7.29.14` to a direct runtime
+dependency. The lock changes only the mobile importer; no package version,
+package record, integrity, SDK pin, security patch, source async code, resolver
+alias or native setting changed. A guarded frozen **offline** installation
+finished in 807 ms, with no downloads and about 8 KiB net disk growth.
+
+The [actual helper contract](R09-runtime-resolution-check.cjs) now resolves the
+bare helper from the application and exercises yielded results, caught rejection
+and propagated rejection through the real implementation. Before/after proof,
+resource limits and source hashes are in
+[the runtime receipt](evidence/r09/runtime-resolution.json).
+Integration must retry the actual map-entry export on this concrete correction;
+helper resolution success alone is not successful map bundling or native render.
+The initial SDK preparation receipts above remain historical, bound to their
+original source/hashes; this additional receipt records the later importer fix.

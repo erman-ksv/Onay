@@ -1,0 +1,68 @@
+{
+  "baseSha": "13d5eb939fac0f42c6e66518d0877cf8f630c3f3",
+  "scope": "Promote already-locked @babel/runtime7.29.14 to direct mobile runtime dependency; lock importer only",
+  "before": {
+    "status": "RED_EXPECTED",
+    "appLevelHelper": null,
+    "errorCode": "MODULE_NOT_FOUND",
+    "errorMessage": "Cannot find module '@babel/runtime/helpers/asyncToGenerator'\nRequire stack:\n- package.json",
+    "existingRNPrivateVersion": "7.29.14",
+    "existingRNPrivateHelper": "node_modules/.pnpm/@babel+runtime@7.29.14/node_modules/@babel/runtime/helpers/asyncToGenerator.js"
+  },
+  "after": {
+    "status": "PASS",
+    "runtime": "v24.22.1",
+    "version": "7.29.14",
+    "helperPath": "node_modules/.pnpm/@babel+runtime@7.29.14/node_modules/@babel/runtime/helpers/asyncToGenerator.js",
+    "runtimePath": "node_modules/.pnpm/@babel+runtime@7.29.14/node_modules/@babel/runtime/package.json",
+    "behavior": [
+      "async yield/result",
+      "caught rejection",
+      "propagated rejection"
+    ],
+    "scope": "actual app-level bare helper resolution; no aliases or resolver overrides"
+  },
+  "installation": {
+    "command": [
+      "node",
+      "/tmp/onay-corepack/v1/pnpm/10.34.9/bin/pnpm.cjs",
+      "install",
+      "--frozen-lockfile",
+      "--offline",
+      "--store-dir",
+      "/tmp/onay-mobile-lock-store",
+      "--package-import-method",
+      "hardlink"
+    ],
+    "initialFreeBytes": 73211904,
+    "minimumFreeBytes": 73203712,
+    "finalFreeBytes": 73203712,
+    "freeFloorBytes": 52428800,
+    "growthLimitBytes": 20971520,
+    "minimumFreeInodesRequired": 4000,
+    "pollSeconds": 0.05,
+    "timeoutSeconds": 120,
+    "elapsedSeconds": 0.8537479000005987,
+    "processExitCode": 0,
+    "guardStop": null
+  },
+  "newPackages": 0,
+  "newDownloads": 0,
+  "existingPackageResolutionsChanged": 0,
+  "securityPatchHashesChanged": false,
+  "SDKVersionChanged": false,
+  "nativeOrPermissionConfigChanged": false,
+  "lockSha256": "93e6458e4b24d4bc8771ad861368d5e0d062ad4724f57f108c79bf85e5a7b0da",
+  "packageJsonSha256": "1551223a43759887bb6a532be3adb8006407e2004e912ab01bb08223f0c8380f",
+  "frozenLogSha256": "b276a15ea4c142699f3d3132d881cec327186db2225e6e478478246b69787c81",
+  "proofCommand": "node docs/phase3/R09-runtime-resolution-check.cjs mobile/tezjet-app",
+  "manifestAndLockSemanticDiff": "PASS exactoneexistingdirectspecifier and importer addition only",
+  "actualRetainedMapExpoExport": "PENDING_INTEGRATION_RETRY_ON_THIS_FIX",
+  "fullMobileSuite": "Not repeated: root-approved bounded dependency-resolution proof; prior integrated424Node24PASS predates this direct-link fix",
+  "newGraphNode22": "UNVERIFIED",
+  "constraints": [
+    "No resolver aliases/source async workaround",
+    "No prebuild/native activation/permission approval/APK/push",
+    "Existing50MiBfloor/inode4000/timeguard respected"
+  ]
+}
