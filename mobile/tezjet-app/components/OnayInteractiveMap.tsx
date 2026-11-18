@@ -73,11 +73,11 @@ export default function OnayInteractiveMap({ contextKey, route, direction, selec
   }
   const onSurfaceError = () => { if (mounted.current && latestKey.current === renderKey) setSurfaceState({ key: renderKey, status: "error" }); };
   function camera(command: Omit<Extract<OnayMapCameraCommand, { kind: "fit" }>, "sequence"> | Omit<Extract<OnayMapCameraCommand, { kind: "zoom" }>, "sequence">) {
-    if (!canRender || phase !== "ready") return;
+    if (!mounted.current || latestKey.current !== renderKey || !canRender || phase !== "ready") return;
     setCameraState({ key: renderKey, command: { ...command, sequence: ++sequence.current } });
   }
   async function recenter() {
-    if (!requestCurrentPosition || !canRender || phase !== "ready" || disabled || gpsFlight.current) return;
+    if (!mounted.current || latestKey.current !== renderKey || !requestCurrentPosition || !canRender || phase !== "ready" || disabled || gpsFlight.current) return;
     gpsFlight.current = true;
     const key = renderKey;
     setGps({ key, result: { status: "loading" } });
@@ -121,19 +121,19 @@ export default function OnayInteractiveMap({ contextKey, route, direction, selec
         accessibilityState={{ disabled: !canRender || phase !== "ready" }} disabled={!canRender || phase !== "ready"} onPress={() => camera({ kind: "zoom", delta })} style={[styles.button, buttonStyle]}><Text style={{ color: palette.text }}>{delta === 1 ? "+" : "−"}</Text></Pressable>)}
       <Pressable accessibilityRole="button" accessibilityLabel={copy.fitRoute} disabled={!canRender || phase !== "ready"} accessibilityState={{ disabled: !canRender || phase !== "ready" }} onPress={() => camera({ kind: "fit" })} style={[styles.button, buttonStyle]}><Text style={{ color: palette.text }}>↔</Text></Pressable>
       {phase === "error" || offline || routeStatus === "error" ? <Pressable accessibilityRole="button" accessibilityLabel={copy.retry} disabled={offline || disabled} accessibilityState={{ disabled: offline || disabled }}
-        onPress={() => { setAttempt(value => value + 1); onRetry?.(); }} style={[styles.button, buttonStyle]}><Text style={{ color: palette.text }}>{copy.retry}</Text></Pressable> : null}
+        onPress={() => { if (mounted.current && latestKey.current === renderKey && !offline && !disabled) { setAttempt(value => value + 1); onRetry?.(); } }} style={[styles.button, buttonStyle]}><Text style={{ color: palette.text }}>{copy.retry}</Text></Pressable> : null}
     </View>
     {gpsLabel ? <Text accessibilityLiveRegion="polite" style={[styles.hint, { color: currentGps?.status === "located" ? palette.muted : palette.error }]}>{gpsLabel}</Text> : null}
     {!model.selectionValid && model.route ? <Text style={[styles.hint, { color: palette.error }]}>{copy.stopUnavailable}</Text> : null}
     <Text accessibilityRole="header" style={[styles.hint, { color: palette.muted }]}>{copy.listLabel}</Text>
     <View style={styles.controls}>{roles.map(value => <Pressable key={value} accessibilityRole="button" accessibilityLabel={roleLabel(value)} accessibilityState={{ selected: role === value, disabled }} disabled={disabled}
-      onPress={() => setRole(value)} style={[styles.button, buttonStyle]}><Text style={{ color: role === value ? palette.accent : palette.text }}>{value}</Text></Pressable>)}</View>
+      onPress={() => { if (mounted.current && latestKey.current === renderKey && !disabled) setRole(value); }} style={[styles.button, buttonStyle]}><Text style={{ color: role === value ? palette.accent : palette.text }}>{value}</Text></Pressable>)}</View>
     {model.stops.map(stop => <Pressable key={stop.id} testID={`onay-map-stop-${stop.id}`} accessibilityRole="button" accessibilityLabel={`${roleLabel(role)}: ${stop.name}`}
       accessibilityState={{ selected: model.selection[role] === stop.id, disabled }} disabled={disabled} onPress={() => selectStop(stop.id)} style={[styles.stop, buttonStyle]}>
       <Text style={{ flex: 1, color: palette.text }}>{stop.name}</Text><Text style={{ color: palette.accent }}>{roles.filter(value => model.selection[value] === stop.id).join(" / ")}</Text>
     </Pressable>)}
     {provider ? <Pressable accessibilityRole="link" accessibilityLabel={`${copy.attributionLabel}: ${provider.attributionText}`} style={styles.attribution}
-      onPress={() => { void Linking.openURL(provider.attributionURL).catch(() => {}); }}><Text style={{ color: palette.muted, textDecorationLine: "underline" }}>{provider.attributionText}</Text></Pressable> : null}
+      onPress={() => { if (mounted.current && latestKey.current === renderKey) void Linking.openURL(provider.attributionURL).catch(() => {}); }}><Text style={{ color: palette.muted, textDecorationLine: "underline" }}>{provider.attributionText}</Text></Pressable> : null}
   </View>;
 }
 const styles = StyleSheet.create({
