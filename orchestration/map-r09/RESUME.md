@@ -1,3 +1,25 @@
+# Current OpenFreeMap R08–R10 local continuation — 18 November 2026
+
+Resume base: `0a7f26d7ab6c216e40fb7bd74e954b3a2bb01294`. Owner has now approved MapLibre React Native11.5.1 and OpenFreeMap public hosting ONLY for limited development/test. Official HTTPS style is `https://tiles.openfreemap.org/styles/liberty`. NETWORK_STATE and WIFI_STATE are conditionally approved only if necessary and missing; this approval does not authorize new location/other permissions or native plugin activation.
+
+Current source implementation: `64d6d7995e214d1ecfe33661453a9340ea8460ea` locally cherry-picked as `4818c0aa6ce3645852c40c0c0807c7898d51a2c5`. Independent Security LOCAL APPROVE covers exact source64d6d799; docs/phase3/R08-openfreemap-security-review.md. Entire mobile tree equality and unchanged appconfig/package/lock verified in integration-checks.json. Explicit BOTH `EXPO_PUBLIC_ONAY_MAP_PROVIDER=openfreemap` and `EXPO_PUBLIC_ONAY_MAP_ENVIRONMENT=development` (or `test`) must match actual NODE_ENV. Production NODE_ENV always disables this development factory. Default remains off, explicit null disables it; no passenger screen/order integration or R11+. Accessible separate OpenFreeMap/OpenMapTiles/OpenStreetMap attribution links supplement unchanged native attribution.
+
+Permissions static review: NETWORK_STATE is needed by exact-tag Native13.6.1 connectivity query and already supplied by dependency manifest; no duplicate app declaration. WIFI_STATE is already declared by dependency but runtime necessity is NOT PROVEN, so neither explicit duplicate nor blind removal was made. INTERNET and existing COARSE/FINE remain unchanged. Appconfig, plugin and Android permission files are unchanged. Full future mergedmanifest and Android runtime behavior remain UNVERIFIED.
+
+Fresh changed-source validation: 33/33 named map provider/component/model/location/contract/presentation tests PASS, 0FAIL/0SKIP on Node24.22.1 with test isolation none; full-application TypeScript PASS. Prior424suite and fourExpoexports remain HISTORICAL unchanged-base receipts, not new-native proof and were not repeated. No installs.
+
+Dependency audit was ATTEMPTED once using existing pnpm10.34.9 graph, bounded45s/floor50MiB/4000inodes. It returned no output before watchdog ended its own processgroup: BLOCKED_TIMEOUT_NO_RESULT, advisorycounts UNKNOWN. No retry/bypass; do not report audit PASS or zero vulnerabilities. Evidence: docs/phase3/evidence/openfreemap/dependency-audit.json.
+
+Official metadata includes global bounds covering Uzbekistan; needed neighborhood detail/labels/accuracy and physical loading remain UNVERIFIED. No usercoordinate/tile download/native rendering was performed. No offlinepacks/custompersistentcache were added. Official offline-download limits and noSLA are recorded in R08-openfreemap-local-configuration.md. Native automatic cache/headers/redirects/resource-egress still need future authorized verification.
+
+R08: owner decision APPROVED; local contract acceptance under review. R09/R10: LOCAL PREPARED/IMPLEMENTED, NOT DONE; Android native checks remain UNVERIFIED. Root owns actual OneNote/Todoist sync, do not infer saved delivery from Git evidence. All old history below is HISTORICAL where superseded; do not reapply archived WIP or redo previous implementation.
+
+NO PUSH, merge, main changes, force/reset/clean, APK, native build/prebuild, plugin activation, paidservices/production changes or R11–R34. No Docker/volume/artifact/worktree deletions, separate E2E untouched. Resource floor50MiB/4000inodes. Actual remaining token/API quota UNKNOWN. Native verification later requires separately approved native changes/build/test procedure; current TS/JS checks do not substitute for it.
+
+---
+
+# HISTORICAL checkpoint below (prior owner/provider decision)
+
 # Current R09/R10 local continuation
 
 Owner approved MapLibre ENGINE and local SDK/component implementation only. Read OWNERSHIP.json, checkpoints/resume-2026-11-18.json and evidence/qa-progress.json before working. Archived WIP files already exist or were committed; DO NOT REAPPLY. Preserve all old branches/worktrees, originaldirtyroot and externalE2E. Root alone writes OneNote/Todoist.

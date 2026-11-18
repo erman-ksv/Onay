@@ -1,0 +1,45 @@
+{
+  "recordedAt": "2026-11-18T15:41:49.982157+00:00",
+  "base": "0a7f26d7ab6c216e40fb7bd74e954b3a2bb01294",
+  "reviewedSource": "64d6d7995e214d1ecfe33661453a9340ea8460ea",
+  "integratedSource": "4818c0aa6ce3645852c40c0c0807c7898d51a2c5",
+  "checks": [
+    {
+      "path": "mobile/tezjet-app",
+      "sourceTreeOrBlob": "5025509f81976c583d5ea712f9911f4de47705ad",
+      "integratedTreeOrBlob": "5025509f81976c583d5ea712f9911f4de47705ad",
+      "equal": true
+    },
+    {
+      "path": "mobile/tezjet-app/app.json",
+      "sourceTreeOrBlob": "24739065eca4b29355f2e6c2b50165bb0f76dff6",
+      "integratedTreeOrBlob": "24739065eca4b29355f2e6c2b50165bb0f76dff6",
+      "equal": true
+    },
+    {
+      "path": "mobile/tezjet-app/app.config.ts",
+      "sourceTreeOrBlob": "8e14995eabfd40ce072686c5b20be45cd901e8d4",
+      "integratedTreeOrBlob": "8e14995eabfd40ce072686c5b20be45cd901e8d4",
+      "equal": true
+    },
+    {
+      "path": "mobile/tezjet-app/package.json",
+      "sourceTreeOrBlob": "8ff56d921812502251dc6628aab0314faede9900",
+      "integratedTreeOrBlob": "8ff56d921812502251dc6628aab0314faede9900",
+      "equal": true
+    },
+    {
+      "path": "mobile/tezjet-app/pnpm-lock.yaml",
+      "sourceTreeOrBlob": "f518e0cc7a9969b4a50556e5e063e38109b8f011",
+      "integratedTreeOrBlob": "f518e0cc7a9969b4a50556e5e063e38109b8f011",
+      "equal": true
+    }
+  ],
+  "unchangedConfigPackageAndLock": true,
+  "main": "No local main/origin-main ref exists; root separately verified GitHub main7dfc5b46; no main mutation performed",
+  "testsReused": "33 named tests/fullappTS PASS receipts from identical source mobile tree; not rerun",
+  "security": "LOCAL APPROVE exactsource64d6d7995e214d1ecfe33661453a9340ea8460ea",
+  "native": "UNVERIFIED",
+  "push": false,
+  "APK": false
+}

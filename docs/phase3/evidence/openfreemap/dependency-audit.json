@@ -1,0 +1,12 @@
+{
+  "command": "pnpm10.34.9 audit --json",
+  "exitCode": -15,
+  "stopped": "RESOURCE_FLOOR_OR_45S_TIMEOUT",
+  "elapsedSeconds": 45.02,
+  "log": "/workspace/onay-phase1-2026-11-17/openfreemap-dependency-audit.log",
+  "logPreview": "",
+  "status": "BLOCKED_TIMEOUT_NO_RESULT",
+  "counts": "UNKNOWN",
+  "noRetry": true,
+  "scope": "Single existing pnpm audit attempt; no dependency install/native build; no advisory result received before45s deadline"
+}
