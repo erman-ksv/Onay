@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "researchDate": "2026-11-18",
+  "baseline": "db855c08fa80b07620f9c0c3b07689b16bd0dcd0",
+  "scope": "read-only provider decision research",
+  "providerActivated": false,
+  "accountCreated": false,
+  "keyCreated": false,
+  "billingEnabled": false,
+  "metadataProbe": {
+    "measuredAt": "2026-11-18T08:47:27.655743+00:00",
+    "provider": "OpenFreeMap",
+    "resource": "official Liberty style metadata",
+    "method": "GET",
+    "attempts": 1,
+    "timeoutSeconds": 20,
+    "readLimitBytes": 262144,
+    "status": 200,
+    "redirected": false,
+    "bodyBytes": 43311,
+    "sha256": "408245464e76791801a64393c403433d09e8110eb9516040f8dc2b62584eee2a",
+    "styleVersion": 8,
+    "sourceTypes": [
+      "raster",
+      "vector"
+    ],
+    "userAgent": "Onay-R10-ReadOnly-Research/1.0",
+    "sdkUsed": false,
+    "userCoordinatesSent": false,
+    "bodyRetained": false
+  },
+  "unverified": [
+    "cascading resource origin closure",
+    "Uzbekistan operating-area coverage",
+    "native physical rendering",
+    "native headers/cache/prefetch",
+    "production availability"
+  ],
+  "decisionStatus": "BLOCKED_OWNER_CHOICE_AND_RESOURCE_REVIEW",
+  "limits": "UNKNOWN",
+  "sources": [
+    "https://openfreemap.org/",
+    "https://openfreemap.org/tos/",
+    "https://openfreemap.org/quick_start/",
+    "https://openfreemap.org/privacy/",
+    "https://www.maptiler.com/cloud/pricing/",
+    "https://www.maptiler.com/terms/cloud/",
+    "https://docs.maptiler.com/guides/developer/credentials/api-key/",
+    "https://docs.maptiler.com/guides/map-design/attribution/add-attribution/",
+    "https://docs.maptiler.com/guides/account/sessions-vs-requests/"
+  ]
+}

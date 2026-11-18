@@ -1,0 +1,34 @@
+# R10 tile-provider decision — research only
+
+Measured 2026-11-18 UTC. Source baseline: Maps `db855c08fa80b07620f9c0c3b07689b16bd0dcd0`. MapLibre approval does not approve a tile service. No provider registry, application source, dependencies, permissions or accounts changed. This supplements R08; it does not reopen the engine decision.
+
+## Recommendation for owner review
+
+Approve **OpenFreeMap public hosting for bounded local development**, subject to reviewing the exact cascading resource origins and attribution before activation. Do not approve production availability, offline packs, or Uzbek coverage on this evidence. Its key-free service avoids account/billing setup and the existing adapter's prohibition of URL query credentials. Keep the current provider registry empty until that decision and the resource review are recorded.
+
+Alternative: approve **MapTiler Free specifically for commercial-product R&D**, together with account/client-key handling and required logo work. This is not approval for a free commercial taxi production service. No account, key, billing or registration has been created. Leaving the map disabled remains a valid decision.
+
+| Criterion | OpenFreeMap public instance | MapTiler Free / development |
+| --- | --- | --- |
+| MapLibre suitability | Official quick start covers MapLibre and native mobile styles. Metadata probe below confirms a style document, not native rendering. | Official React Native guide supports MapLibre-based consumption; examples must not override our verified 11.5.1 API. |
+| License / cost | Public hosting advertises free commercial use without account/key or request/map-view limits. OSM data and included projects retain their own licenses; MIT code is not a blanket data license. | Free terms expressly allow research/development for commercial products; production commercial use needs a suitable plan. Current pricing lists $0, no credit card, 5,000 map sessions and 100,000 API requests/month. These are dated advertised limits, not a native usage estimate. |
+| Service assurance | No SLA or personalized support; terms permit discontinuation without notice. | Free has finite quotas and possible suspension. Do not apply a paid/custom SLA to Free. |
+| Attribution | Preserve linked OpenMapTiles and OpenStreetMap data attribution. OpenFreeMap credit is optional. | Linked MapTiler and OpenStreetMap attribution; Free additionally requires the linked MapTiler logo. Current text footer alone does not establish logo compliance. |
+| Cache / offline | Terms allow limited offline downloads: at most 3,000 tiles **or** 50 MB per area, maximum four parallel requests, unique app User-Agent; larger usage requires contact. This research authorizes no offline download. Native ordinary cache behavior remains unverified. | Browser documentation describes ordinary HTTP caching. Terms prohibit substituting server-side caches/redistribution for API access and excessive bulk download. This does not prove blanket prohibition of normal client caching, nor grant native offline packs. Keep offline disabled pending specific written entitlement/implementation review. |
+| Integration / privacy | Key-free, but tile requests still disclose IP and viewed area; Cloudflare processing is documented. Exact style/source/glyph/sprite/redirect origin closure remains unverified. | Account/key required; native key restrictions can use an application User-Agent. Current adapter rejects query strings, while documented API authentication uses a key query parameter: a separate reviewed credential/policy change is required. No bypass or secret service token in app. |
+
+Sources: [OpenFreeMap service/FAQ](https://openfreemap.org/), [quick start](https://openfreemap.org/quick_start/), [terms](https://openfreemap.org/tos/), [privacy](https://openfreemap.org/privacy/); [MapTiler pricing](https://www.maptiler.com/cloud/pricing/), [Cloud terms](https://www.maptiler.com/terms/cloud/), [React Native guide](https://docs.maptiler.com/react-native/), [attribution](https://docs.maptiler.com/guides/map-design/attribution/add-attribution/), [API-key management](https://docs.maptiler.com/guides/developer/credentials/api-key/), [browser caching](https://docs.maptiler.com/guides/maps-apis/maps-platform/how-are-the-tile-requests-cached-in-web-browser/), [sessions versus requests](https://docs.maptiler.com/guides/account/sessions-vs-requests/). MapTiler SDK JS session accounting must not be assumed for MapLibre Native tile traffic.
+
+## Single bounded availability observation
+
+At `2026-11-18T08:47:27.655743+00:00`, one GET of the official OpenFreeMap Liberty style returned HTTP 200 without redirect: 43,311 bytes, SHA-256 `408245464e76791801a64393c403433d09e8110eb9516040f8dc2b62584eee2a`, style version 8, raster and vector source types. Timeout was 20 seconds, read limit 256 KiB; truthful research User-Agent; no SDK, device identifier or user coordinates. No retries or bypass. The earlier November 17 HTTP 403 is historical; this single success does not establish uptime, latency or native/device reachability. Only sanitized metadata was retained; the cascading resource inventory was not captured and is **UNVERIFIED**.
+
+## Minimum next authorized scope after a provider decision
+
+1. Record provider purpose (development versus production), terms date, required attribution and approved resource origins. Review the chosen style, TileJSON, tiles, glyphs, sprites and redirects, including telemetry/privacy implications; the existing origin list is not native egress enforcement.
+2. For OpenFreeMap, preserve visible linked attribution and verified application identification where required. For MapTiler, first resolve the query-key guard, public client-key restrictions and logo requirement through separate review. Never introduce a service token into the client.
+3. With existing lightweight CI tools, test default-empty/unissued-provider denial, exact approved policy issuance, malformed URL/origin rejection, required visible attribution, and offline-demo zero-network behavior. No map viewport coordinates enter API/order payloads.
+4. Native first-request headers, cache/prefetch, resource redirects and actual pan/zoom/render require an explicitly authorized native verification boundary; JS exports and mocked component tests do not prove these. No APK or heavy E2E is authorized here.
+5. Validate real operating-area stops in Uzbekistan against actual basemap/labels and API coordinates before claiming coverage. Worldwide OSM origin is not proof of Uzbek street completeness, language coverage, routing or ETA. No fake positions, Google tile reuse, route geometry invention or driver markers.
+
+Status: **research complete; provider acceptance BLOCKED on owner choice and resource review**. Uzbekistan coverage, native rendering and native network/cache behavior: **UNVERIFIED**. Limits: **UNKNOWN**. No R11 order integration or new permission approval is implied.
