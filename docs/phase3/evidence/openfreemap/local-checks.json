@@ -1,0 +1,20 @@
+{
+  "recordedAt": "2026-11-18T15:39:58.693715+00:00",
+  "base": "0a7f26d7ab6c216e40fb7bd74e954b3a2bb01294",
+  "node": "24.22.1",
+  "tests": {
+    "count": 33,
+    "pass": 33,
+    "fail": 0,
+    "skip": 0,
+    "testIsolation": "none",
+    "scope": "provider/component/model/location/contract/presentation"
+  },
+  "typescript": "PASS full application",
+  "nativeRender": "UNVERIFIED",
+  "newInstall": false,
+  "newPermissions": false,
+  "productionConfigurationChanged": false,
+  "push": false,
+  "APK": false
+}

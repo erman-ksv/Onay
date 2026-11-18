@@ -116,3 +116,27 @@ test('saved recenter and camera callbacks cannot request GPS after context chang
     assert.equal(h.surface().props.cameraCommand, null);
   }
 });
+
+
+test('explicit development provider displays all attribution links in each language/theme and fails honestly offline/error', () => {
+  const names = ['NODE_ENV', 'EXPO_PUBLIC_ONAY_MAP_ENVIRONMENT', 'EXPO_PUBLIC_ONAY_MAP_PROVIDER'];
+  const previous = names.map(name => process.env[name]);
+  try {
+    process.env.NODE_ENV = 'development'; process.env.EXPO_PUBLIC_ONAY_MAP_ENVIRONMENT = 'development'; process.env.EXPO_PUBLIC_ONAY_MAP_PROVIDER = 'openfreemap';
+    for (const language of ['ru', 'kk', 'uz']) for (const theme of ['light', 'dark']) {
+      const h = host({ providerConfig: undefined, language, theme });
+      assert.equal(h.surface().props.provider.styleURL, 'https://tiles.openfreemap.org/styles/liberty');
+      for (const text of ['OpenFreeMap', '© OpenMapTiles', 'Data from OpenStreetMap']) {
+        assert.equal(h.node(`onay-map-attribution-${text}`).props.accessibilityRole, 'link');
+      }
+      h.render({ offline: true }); assert.equal(h.surface(), undefined);
+      assert.ok(h.nodes().some(n => n.props?.children === presentation.getOnayMapCopy(language).offline));
+      h.render({ offline: false }); h.surface().props.onError(); h.render();
+      assert.equal(h.surface(), undefined);
+      assert.ok(h.nodes().some(n => n.props?.children === presentation.getOnayMapCopy(language).error));
+    }
+    process.env.NODE_ENV = 'production';
+    const h = host({ providerConfig: undefined }); assert.equal(h.surface(), undefined);
+    assert.equal(h.node('onay-map-attribution-© OpenMapTiles'), undefined);
+  } finally { names.forEach((name, i) => { if (previous[i] === undefined) delete process.env[name]; else process.env[name] = previous[i]; }); }
+});

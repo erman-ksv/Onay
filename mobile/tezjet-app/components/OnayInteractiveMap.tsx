@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type R
 import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { buildOnayMapModel, createOnayMapContextKey, isMapCoordinate } from "../lib/onay-map-model";
 import { validateMapSelectionEvent, type MapSelection, type MapSelectionEvent, type MapStopRole } from "../lib/onay-interactive-map-contract";
-import { isValidatedMapProvider, type ApprovedMapProvider } from "../lib/onay-map-provider";
+import { getDevelopmentMapProvider, getMapProviderAttributions, isValidatedMapProvider, type ApprovedMapProvider } from "../lib/onay-map-provider";
 import type { MapLocationResult } from "../lib/onay-map-location";
 import { getOnayMapCopy, onayInteractiveMapPalette, ONAY_MAP_MIN_TOUCH_TARGET, type OnayMapLanguage } from "../lib/onay-interactive-map-presentation";
 import type { DriverDirection, DriverRouteOption } from "../lib/driver-routes";
@@ -14,7 +14,7 @@ export type OnayInteractiveMapProps = {
   route: DriverRouteOption | null;
   direction: DriverDirection;
   selection?: MapSelection;
-  providerConfig: ApprovedMapProvider | null;
+  providerConfig?: ApprovedMapProvider | null;
   onSelectStop: (event: MapSelectionEvent) => void;
   onDirectionChange: (direction: DriverDirection) => void;
   requestCurrentPosition?: () => Promise<MapLocationResult>;
@@ -40,7 +40,8 @@ export default function OnayInteractiveMap({ contextKey, route, direction, selec
   disabled = false, onRetry, language = "ru", theme = "dark" }: OnayInteractiveMapProps) {
   const copy = getOnayMapCopy(language), palette = onayInteractiveMapPalette(theme);
   const model = useMemo(() => buildOnayMapModel(route, direction, selection), [route, direction, selection]);
-  const provider = isValidatedMapProvider(providerConfig) ? providerConfig : null;
+  const configuredProvider = providerConfig === undefined ? getDevelopmentMapProvider() : providerConfig;
+  const provider = isValidatedMapProvider(configuredProvider) ? configuredProvider : null;
   const [role, setRole] = useState<MapStopRole>("A");
   const [attempt, setAttempt] = useState(0);
   const [contextVersion] = useState(createOnayMapContextKey);
@@ -132,8 +133,10 @@ export default function OnayInteractiveMap({ contextKey, route, direction, selec
       accessibilityState={{ selected: model.selection[role] === stop.id, disabled }} disabled={disabled} onPress={() => selectStop(stop.id)} style={[styles.stop, buttonStyle]}>
       <Text style={{ flex: 1, color: palette.text }}>{stop.name}</Text><Text style={{ color: palette.accent }}>{roles.filter(value => model.selection[value] === stop.id).join(" / ")}</Text>
     </Pressable>)}
-    {provider ? <Pressable accessibilityRole="link" accessibilityLabel={`${copy.attributionLabel}: ${provider.attributionText}`} style={styles.attribution}
-      onPress={() => { if (mounted.current && latestKey.current === renderKey) void Linking.openURL(provider.attributionURL).catch(() => {}); }}><Text style={{ color: palette.muted, textDecorationLine: "underline" }}>{provider.attributionText}</Text></Pressable> : null}
+    {provider ? <View style={styles.controls}>{getMapProviderAttributions(provider).map(attribution => <Pressable key={attribution.url}
+      testID={`onay-map-attribution-${attribution.text}`} accessibilityRole="link" accessibilityLabel={`${copy.attributionLabel}: ${attribution.text}`} style={styles.attribution}
+      onPress={() => { if (mounted.current && latestKey.current === renderKey) void Linking.openURL(attribution.url).catch(() => {}); }}>
+      <Text style={{ color: palette.muted, textDecorationLine: "underline" }}>{attribution.text}</Text></Pressable>)}</View> : null}
   </View>;
 }
 const styles = StyleSheet.create({

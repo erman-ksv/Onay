@@ -41,7 +41,8 @@ function valid(value: unknown): value is MapProviderApproval {
 
 /** approvedPolicies is trusted code-owned evidence of a separately reviewed
  * provider/style/cascading-resource decision, NEVER props from map UI, JSON,
- * bridge input or a remote style. No such active registry exists in R10.
+ * bridge input or a remote style. The owner-approved development registry below
+ * remains opt-in and cannot select a production default.
  * Host allowlist assertions here do not enforce MapLibre's native egress/redirect
  * behavior; that still requires separate source/runtime verification. */
 export function getValidatedMapProvider(input: unknown,
@@ -63,4 +64,42 @@ export function getValidatedMapProvider(input: unknown,
  * mount. Only a frozen object issued against a separate trusted registry does. */
 export function isValidatedMapProvider(input: unknown): input is ApprovedMapProvider {
   return !!input && typeof input === "object" && issued.has(input);
+}
+
+
+/** Owner-approved public hosting for limited local development/testing only.
+ * Metadata reviewed 2026-11-18: Liberty style, TileJSON, sprites and glyphs
+ * currently reference this same origin. This is NOT native request interception;
+ * provider-side changes/redirects and native cache still require runtime review.
+ */
+const openFreeMapPolicy: MapProviderApproval = Object.freeze({
+  id: "openfreemap-development",
+  styleURL: "https://tiles.openfreemap.org/styles/liberty",
+  attributionText: "OpenFreeMap · © OpenMapTiles · Data from OpenStreetMap",
+  attributionURL: "https://www.openstreetmap.org/copyright",
+  approvalReference: "ONAY-OWNER-20261118-OPENFREEMAP-LIMITED-DEV-TEST",
+  resourceOrigins: Object.freeze(["https://tiles.openfreemap.org"]),
+  stylePolicy: "reviewed-cascading-resources",
+});
+
+/** Explicit Expo public build settings, never secrets. Production builds remain
+ * off even if a development opt-in is accidentally copied into their env.
+ * No fetch, telemetry, location read, account, key or offline-pack setup occurs.
+ */
+export function getDevelopmentMapProvider(): ApprovedMapProvider | null {
+  const environment = process.env.NODE_ENV;
+  if ((environment !== "development" && environment !== "test") ||
+      process.env.EXPO_PUBLIC_ONAY_MAP_ENVIRONMENT !== environment ||
+      process.env.EXPO_PUBLIC_ONAY_MAP_PROVIDER !== "openfreemap") return null;
+  return getValidatedMapProvider(openFreeMapPolicy, [openFreeMapPolicy]);
+}
+
+export function getMapProviderAttributions(provider: ApprovedMapProvider): readonly Readonly<{ text: string; url: string }>[] {
+  if (!isValidatedMapProvider(provider)) return [];
+  if (provider.id === openFreeMapPolicy.id && provider.styleURL === openFreeMapPolicy.styleURL) return [
+    { text: "OpenFreeMap", url: "https://openfreemap.org/" },
+    { text: "© OpenMapTiles", url: "https://www.openmaptiles.org/" },
+    { text: "Data from OpenStreetMap", url: "https://www.openstreetmap.org/copyright" },
+  ];
+  return [{ text: provider.attributionText, url: provider.attributionURL }];
 }

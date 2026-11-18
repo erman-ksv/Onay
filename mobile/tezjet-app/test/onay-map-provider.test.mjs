@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getValidatedMapProvider, isValidatedMapProvider } from '../lib/onay-map-provider.ts';
+import { getValidatedMapProvider, isValidatedMapProvider, getDevelopmentMapProvider, getMapProviderAttributions } from '../lib/onay-map-provider.ts';
 
 // Real public demo URL used ONLY as inert parser input. No request, actual
 // owner approval, component mount or production/default provider is implied.
@@ -42,4 +42,31 @@ test('unsafe URLs, credentials, unexpected data and incomplete cascading resourc
     const bad = { ...policy, ...patch };
     assert.equal(getValidatedMapProvider(bad, [bad]), null);
   }
+});
+
+
+test('OpenFreeMap requires exact explicit non-production environment and opt-in', () => {
+  const names = ['NODE_ENV', 'EXPO_PUBLIC_ONAY_MAP_ENVIRONMENT', 'EXPO_PUBLIC_ONAY_MAP_PROVIDER'];
+  const previous = names.map(name => process.env[name]);
+  try {
+    for (const [node, environment, provider, allowed] of [
+      ['development', 'development', 'openfreemap', true], ['test', 'test', 'openfreemap', true],
+      ['production', 'development', 'openfreemap', false], ['production', 'test', 'openfreemap', false],
+      ['production', 'production', 'openfreemap', false], ['development', 'test', 'openfreemap', false],
+      ['development', '', 'openfreemap', false], ['development', 'development', '', false],
+      ['development', 'development', 'https://untrusted.vendor.com/style.json', false],
+      ['', 'development', 'openfreemap', false],
+    ]) {
+      [process.env.NODE_ENV, process.env.EXPO_PUBLIC_ONAY_MAP_ENVIRONMENT, process.env.EXPO_PUBLIC_ONAY_MAP_PROVIDER] = [node, environment, provider];
+      const value = getDevelopmentMapProvider();
+      assert.equal(!!value, allowed, `${node}/${environment}/${provider}`);
+      if (allowed) {
+        assert.equal(isValidatedMapProvider(value), true);
+        assert.equal(value.styleURL, 'https://tiles.openfreemap.org/styles/liberty');
+        assert.deepEqual(value.resourceOrigins, ['https://tiles.openfreemap.org']);
+        assert.deepEqual(getMapProviderAttributions(value).map(x => x.url), [
+          'https://openfreemap.org/', 'https://www.openmaptiles.org/', 'https://www.openstreetmap.org/copyright']);
+      }
+    }
+  } finally { names.forEach((name, i) => { if (previous[i] === undefined) delete process.env[name]; else process.env[name] = previous[i]; }); }
 });
