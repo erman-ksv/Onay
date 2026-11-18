@@ -1,0 +1,24 @@
+{
+  "command": [
+    "node",
+    "/tmp/onay-corepack/v1/pnpm/10.34.9/bin/pnpm.cjs",
+    "install",
+    "--frozen-lockfile",
+    "--prefer-offline",
+    "--store-dir",
+    "/tmp/onay-mobile-lock-store",
+    "--package-import-method",
+    "hardlink"
+  ],
+  "initialFreeBytes": 109715456,
+  "minimumFreeBytes": 75460608,
+  "finalFreeBytes": 75460608,
+  "freeFloorBytes": 52428800,
+  "growthLimitBytes": 52428800,
+  "minimumFreeInodesRequired": 4000,
+  "pollSeconds": 0.05,
+  "timeoutSeconds": 300,
+  "elapsedSeconds": 1.5127257139974972,
+  "processExitCode": 0,
+  "guardStop": null
+}

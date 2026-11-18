@@ -1,0 +1,136 @@
+{
+  "baseSha": "d647684fc9790c33101b1df1b7d355a1da48315f",
+  "nodeUsed": "v24.22.1",
+  "newGraphNode22": "UNVERIFIED_RUNTIME_REMOVED_NO_REDOWNLOAD",
+  "pnpm": "10.34.9",
+  "packageJsonSha256": "f30e7e466040079e1d46f9fa8a67ccdd1737581d7f9a12b34df4a9f5506e0ebb",
+  "lockSha256": "926ebbd38ea24f0f9af109e8504bf9d5b5f0b810ef34ab0ab380c6d99298cfc1",
+  "sdk": "@maplibre/maplibre-react-native@11.5.1",
+  "sdkLockRecord": {
+    "resolution": {
+      "integrity": "sha512-RtHdbPzVSgDvH8JBMfX8ND5Qmkx0mhmk6hpLEuv+I/NbP3DTp3W8KOGrNTpmx3CkZ/SMaJyNP11FulBCRIkKSQ=="
+    },
+    "peerDependencies": {
+      "@types/geojson": "^7946.0.0",
+      "@types/react": ">=19.1.0",
+      "expo": ">=54.0.0",
+      "react": ">=19.1.0",
+      "react-native": ">=0.80.0"
+    },
+    "peerDependenciesMeta": {
+      "@types/geojson": {
+        "optional": true
+      },
+      "@types/react": {
+        "optional": true
+      },
+      "expo": {
+        "optional": true
+      }
+    }
+  },
+  "peerDependencies": {
+    "@types/geojson": "^7946.0.0",
+    "@types/react": ">=19.1.0",
+    "expo": ">=54.0.0",
+    "react": ">=19.1.0",
+    "react-native": ">=0.80.0"
+  },
+  "addedPackages": [
+    "@mapbox/jsonlint-lines-primitives@2.0.3",
+    "@mapbox/unitbezier@1.0.0",
+    "@maplibre/maplibre-gl-style-spec@26.4.4",
+    "@maplibre/maplibre-react-native@11.5.1",
+    "@turf/distance@7.4.0",
+    "@turf/helpers@7.4.0",
+    "@turf/invariant@7.4.0",
+    "@turf/length@7.4.0",
+    "@turf/meta@7.4.0",
+    "@turf/nearest-point-on-line@7.4.0",
+    "@types/geojson@7946.0.16",
+    "json-stringify-pretty-compact@4.0.0",
+    "quickselect@3.0.0",
+    "tinyqueue@3.0.0"
+  ],
+  "existingPackagesRemoved": [],
+  "existingPackageResolutionsChanged": [],
+  "priorSecurityPatches": {
+    "metro@0.83.3": {
+      "hash": "07463499482e3696ff5667250a676bf2e6ec69fec76b3c44d967dbc4f1741cc3",
+      "path": "patches/metro@0.83.3.patch"
+    },
+    "query-string@7.1.3": {
+      "hash": "d0f039fe544c0a145d02cde51d4a686fca21cc455c29e5107be40a903c3d4aa2",
+      "path": "patches/query-string@7.1.3.patch"
+    }
+  },
+  "priorOverrides": {
+    "@expo/metro-config@54.0.17>postcss": "8.5.23",
+    "metro@0.83.3>image-size": "2.0.3",
+    "query-string@7.1.3>decode-uri-component": "0.5.1"
+  },
+  "supplyChainPolicyUnchanged": true,
+  "newArchitecture": true,
+  "pluginActivated": false,
+  "appJsonAndAppConfigUnchanged": true,
+  "nativeFilesChanged": false,
+  "permissionsChanged": false,
+  "SDKGradleProperties": "org.maplibre.reactnative.kotlinVersion=2.0.21\norg.maplibre.reactnative.minSdkVersion=24\norg.maplibre.reactnative.targetSdkVersion=34\norg.maplibre.reactnative.compileSdkVersion=35\norg.maplibre.reactnative.ndkVersion=27.1.12297006\n\n# MapLibre React Native\norg.maplibre.reactnative.nativeVersion=13.6.1\norg.maplibre.reactnative.nativeVariant=opengl\norg.maplibre.reactnative.pluginVersion=3.0.2\norg.maplibre.reactnative.turfVersion=6.0.1\norg.maplibre.reactnative.okhttpVersion=4.12.0\n# Available values: default, google\norg.maplibre.reactnative.locationEngine=default\n# Only applied if locationEngine=google\norg.maplibre.reactnative.googlePlayServicesLocationVersion=21.3.0\n",
+  "wrapperManifest": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">\n    <uses-permission android:name=\"android.permission.INTERNET\" />\n    <uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\" />\n    <uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\" />\n</manifest>\n",
+  "wrapperManifestSha256": "0fc3ee7ee8ae7dacd2b9697c0eb2e99b5531e866099a0dcf62e39cb679248dab",
+  "preservedApk119Permissions": [
+    "android.permission.SYSTEM_ALERT_WINDOW",
+    "android.permission.ACCESS_COARSE_LOCATION",
+    "android.permission.ACCESS_FINE_LOCATION",
+    "android.permission.INTERNET",
+    "android.permission.READ_EXTERNAL_STORAGE",
+    "android.permission.VIBRATE",
+    "android.permission.WRITE_EXTERNAL_STORAGE",
+    "uz.tezjet.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+  ],
+  "proposedNativeKnownNewPermissions": [
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.ACCESS_WIFI_STATE"
+  ],
+  "nativeAarEvidence": "Historical hashed docs/evidence/onay-maplibre-permissions.json; no AAR downloaded during R09",
+  "nativeAarSha256": "0a8ea4f5bfd268e050c72025d0f2952b60861863eba6caf84e19b8da583f3a42",
+  "nativePermissionDecision": "PENDING_OWNER_LIST_APPROVAL",
+  "tests": {
+    "runtime": "Node24.22.1",
+    "fullMobile": {
+      "pass": 393,
+      "fail": 0,
+      "skip": 0,
+      "logSha256": "d3d923fa01acaa2abc3b67c2f16b4eb425ac5ccd56dcec50d9db1ce8766daac7"
+    },
+    "applicationTypecheckAndActualSDKDeclarations": {
+      "status": "PASS",
+      "logSha256": "70fd412c30ce740b3105e2dd50aad87de5476681a32360f942905cde18611151",
+      "command": "node docs/phase3/R09-sdk-typecheck.cjs mobile/tezjet-app"
+    }
+  },
+  "frozenInstall": {
+    "added": 14,
+    "downloaded": 14,
+    "logSha256": "e562184f0913250829ff3b459a61610eb4593df70bdb563a981afca8b731c974",
+    "scriptsIgnored": false,
+    "strictDepBuilds": true,
+    "onlyBuiltDependencies": []
+  },
+  "audit": "NOT_RUN_AUTO_APPROVAL_USAGE_LIMIT_BEFORE_EXECUTION_NO_RETRY",
+  "JSExports": "PENDING_SHARED_RESOURCE_COORDINATION_50MIB_FLOOR",
+  "nativeGradleCompile": "UNVERIFIED_NO_PREBUILD_NO_SDK_ACTIVATION",
+  "physicalAndroidRender": "UNVERIFIED_REQUIRES_SEPARATELY_APPROVED_NEW_NATIVE_ARTIFACT",
+  "limitations": [
+    "No current complete merged native permission graph",
+    "Published peer range acceptance is not native compile success",
+    "R05 Node22 and audit evidence does not verify this changed R09 graph",
+    "MapLibre native permission additions remain unapproved despite local JS package installation",
+    "No push, merge, global dependencies, APK or service registration"
+  ],
+  "automaticReviewHistory": [
+    "Initial unbounded npm install rejected for missing 50MiB resource stop guard; it did not run",
+    "Guarded alternative accepted and completed within approved floor/growth/inode/time limits",
+    "New graph audit approval failed on usage limit before execution; this was not an unsafe-action determination, no bypass/retry"
+  ]
+}

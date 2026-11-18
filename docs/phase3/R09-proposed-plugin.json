@@ -1,0 +1,29 @@
+{
+  "status": "INERT_PROPOSAL_NOT_ACTIVATED",
+  "nativeActivation": "BLOCKED_PENDING_OWNER_PERMISSION_LIST",
+  "plugin": [
+    "@maplibre/maplibre-react-native",
+    {
+      "android": {
+        "nativeVersion": "13.6.1",
+        "nativeVariant": "opengl",
+        "locationEngine": "default",
+        "pluginVersion": "3.0.2",
+        "turfVersion": "6.0.1",
+        "okhttpVersion": "4.12.0"
+      },
+      "ios": {
+        "nativeVersion": "6.31.0"
+      }
+    }
+  ],
+  "unapprovedNewAndroidPermissions": [
+    "android.permission.ACCESS_NETWORK_STATE",
+    "android.permission.ACCESS_WIFI_STATE"
+  ],
+  "constraints": [
+    "Do not import this JSON from app.config.ts",
+    "Do not add plugin to app.json before owner permission decision",
+    "No manifest removal workaround, native build, APK or paid service approval"
+  ]
+}
