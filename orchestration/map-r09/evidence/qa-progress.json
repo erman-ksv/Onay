@@ -734,5 +734,23 @@
     "providerStyleAndCascadingResourcePolicy": "BLOCKED owner choice; productionregistryEMPTY",
     "R11plus": "NOTAUTHORIZED"
   },
-  "remotePublication": "NO PUSH; remotePR110stillbaseline d647; thesearelocalchecksnoCIclaims"
+  "remotePublication": "NO PUSH; remotePR110stillbaseline d647; thesearelocalchecksnoCIclaims",
+  "finalDecisionPacket": {
+    "recordedAt": "2026-11-18T08:53:02.844948+00:00",
+    "tileDocsOrigin": "8041a339638659e6b742451d867c58694ff33eca",
+    "tileDocsIntegrated": "728356b358fdb11f8055423545d84c7f8b04d27d",
+    "mobileTreeUnchanged": "02811d399f03170f7953b4acb0da3b4799291ec4",
+    "remotePublished": "d647684fc9790c33101b1df1b7d355a1da48315f",
+    "R08": "ENGINE_APPROVED; provider/permissionsBLOCKED",
+    "R09": "LOCAL_PREPARED; native/Node22/newgraphauditUNVERIFIED_NOTRUN",
+    "R10": "LOCAL_IMPLEMENTED; NOTDONE provider/nativepending",
+    "proposedAARPermissions": [
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.ACCESS_WIFI_STATE"
+    ],
+    "mergedNativeGraph": "UNVERIFIED; not a guaranteethesearetheonlyadditionalpermissions",
+    "activeConfigAndBlockedList": "UNCHANGED",
+    "finiteOwnProcesses": "COMPLETED; noexternalE2Estopped",
+    "noPush": true
+  }
 }
