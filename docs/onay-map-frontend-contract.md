@@ -8,10 +8,12 @@ Base: `d647684fc9790c33101b1df1b7d355a1da48315f`. Implementation: `bea3da3e6ce91
 
 - `MapStopRole = 'A' | 'B' | 'C'`, `MapSelection` and `MapSelectionEvent` carrying only role, canonical stop ID, route ID, current route revision and direction.
 - `resolveMapRouteReference(reference, catalog)` distinguishes ready, missing, changed and invalid routes. A removed route or new revision does not silently reuse an old selected route object.
-- `validateMapSelectionEvent` checks actual decoded IDs, revision, direction and ordered A/B stops. C is view-only; it does not create a backend waypoint, fare calculation or order mutation.
+- `validateMapSelectionEvent` checks actual decoded IDs, revision, direction and ordered start/end slots A/B. Additional UI slot C is map focus only; it does not create a backend waypoint, fare calculation or order mutation.
 - `createMapRouteCatalogLoader` performs only the existing authenticated `GET /api/orders/routes`, reuses `parseDriverRouteCatalog`, sanitizes optional static stop coordinates through that existing decoder and distinguishes empty/configuration/auth/network/timeout/invalid-response/stale results. It has a total deadline, aborts superseded reads and exposes `dispose`. No import-time request is made. No availability, quote or order POST is called.
 
 Configured stops without optional coordinates remain selectable through the manual list. Missing/null/invalid coordinates are not fabricated or coerced to zero. The Maps model/surface separately decides which finite API coordinates produce markers or camera commands. A list selection is not proof of a mappable point.
+
+**UI roles and configured stop codes are different.** A configured stop with `stop.code === 'C'` is selectable as start or destination through roles A/B in either direction when the other stop forms an ordered segment. It is not restricted to focus slot C. Existing `passengerRouteSelection` and backend `buildRouteOrder` use canonical IDs and ordered indices; existing HTTP segment tests cover A→C, C→D and reverse C→A while preserving the origin pitak's FIFO lane. The API has pickup/destination fields but no third `via_stop_id`. New contract regressions cover code C as start/end in both directions and independent slot-C focus. This clarification changes no booking functionality, dispatch rule, fare or API payload; R10 still creates no orders.
 
 The host must supply an opaque **non-secret contextKey** representing the endpoint/account session, replace it on session/server changes and dispose old loader/location helpers on unmount or route/direction/revision changes. `isCurrent` must compare a captured monotonically advancing context generation, not merely equal route IDs: an A→B→A transition must not revive results from the first A. Maps owns the component's equivalent camera/marker generation fence. Do not put auth tokens, raw coordinates or private endpoint credentials into logs/context keys.
 
@@ -33,7 +35,7 @@ Only a local camera position is returned. There is no watcher, background reques
 
 ## Verification and limits
 
-- Node24.22.1 targeted tests: **12 passed** (6 contract/GET, 3 foreground GPS, 3 provider); injected transports/permission methods and actual existing route decoder. This is not a real API/GPS/native run.
+- Initial Node24.22.1 targeted tests: **12 passed** (6 contract/GET, 3 foreground GPS, 3 provider); injected transports/permission methods and actual existing route decoder. The role/code clarification follow-up ran only its new focused regression: **1 passed**, covering four code-C start/end combinations plus two independent focus cases and stale-revision rejection. Unchanged tests were not repeated for that comments/docs/test-only follow-up. This is not a real API/GPS/native run.
 - Strict ES2022 TypeScript for the three new libraries and their actual imports: PASS using an already-installed TypeScript compiler and existing Node ambient types read-only. The first standalone command lacked the pre-existing `api.ts` process ambient type; supplying the existing type roots resolved the environment issue without a source/dependency change.
 - `git diff --cached --check`: PASS for the implementation. No files were installed or downloaded; disk was 71MiB free after checks, above the 50MiB floor.
 - Full mobile regression suite, app-wide TypeScript, JS exports, MapLibre native configuration and device rendering: NOT RUN in this isolated contract worktree; Integration/Android own the combined candidate checks. Node22 unavailable locally; no download attempted.

@@ -39,6 +39,26 @@ test('map selection uses current real IDs/version/direction and ordered A/B, nev
   assert.deepEqual(validateMapSelectionEvent(event(), nullGeometry, 'a_to_b'), event());
 });
 
+test('configured code C is selectable as start or destination in both directions independently of UI focus slot C', () => {
+  const id = code => route.stops.find(stop => stop.code === code).id;
+  for (const [direction, role, otherRole, otherCode] of [
+    ['a_to_b', 'A', 'B', 'B'], // C → B
+    ['a_to_b', 'B', 'A', 'A'], // A → C
+    ['b_to_a', 'A', 'B', 'A'], // C → A
+    ['b_to_a', 'B', 'A', 'B'], // B → C
+  ]) {
+    const candidate = event({ direction, role, stopId: id('C') });
+    assert.deepEqual(validateMapSelectionEvent(candidate, route, direction, { [otherRole]: id(otherCode) }), candidate);
+    const stale = { ...candidate, routeUpdatedAt: 'old-version' };
+    assert.equal(validateMapSelectionEvent(stale, route, direction), null);
+  }
+  for (const direction of ['a_to_b', 'b_to_a']) {
+    const focus = event({ direction, role: 'C', stopId: id('C') });
+    assert.deepEqual(validateMapSelectionEvent(focus, route, direction), focus);
+    assert.equal(Object.hasOwn(focus, 'via_stop_id'), false);
+  }
+});
+
 test('loader performs only the existing authenticated GET and strips private telemetry via actual decoder', async () => {
   const calls = [];
   const loader = createMapRouteCatalogLoader({ endpoint: 'https://onay.example', token: 'local-test-token', isCurrent: () => true,

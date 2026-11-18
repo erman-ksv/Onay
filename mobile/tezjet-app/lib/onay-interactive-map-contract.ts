@@ -2,7 +2,8 @@ import { ApiError, validateApiEndpoint } from "./api.ts";
 import { DriverRouteError, isDriverDirection, orderedDriverStops, parseDriverRoute, parseDriverRouteCatalog,
   type DriverDirection, type DriverRouteOption } from "./driver-routes.ts";
 
-/** C is map presentation only: the current booking API has no via-stop field. */
+/** UI slots A/B are start/end; slot C is additional map focus, not a via-stop.
+ * These slots are independent of stop.code: configured code C can be start/end. */
 export type MapStopRole = "A" | "B" | "C";
 export type MapSelection = Partial<Record<MapStopRole, string>>;
 export type MapSelectionEvent = {
