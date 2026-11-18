@@ -26,6 +26,12 @@ application config does not load it. App JSON/config, native files, permissions
 and plugin activation remain unchanged. Expo Go cannot render this native SDK;
 APK119 cannot gain the module through JavaScript export or OTA.
 
+Installing the npm package already makes it eligible for React Native
+autolinking on a **future native build**, even without activating the Expo plugin.
+Plugin inactivity does not prevent a future transitive permission delta. No
+native build/prebuild is authorized before the permission-list decision and
+review of the complete merged manifest.
+
 ## Permission decision still required
 
 The wrapper declares INTERNET and foreground coarse/fine location, already in
@@ -74,7 +80,12 @@ Reproduce the cheap non-native check from the repository:
 
 ```sh
 node docs/phase3/R09-sdk-typecheck.cjs mobile/tezjet-app
+node docs/phase3/R09-plugin-proposal-check.cjs mobile/tezjet-app
 ```
+
+The second check executes the actual SDK's pure Gradle-property and Podfile
+string helpers on fixtures, proving pin translation, idempotence and preservation
+of unrelated settings. It does not run Expo mods or write native files.
 
 The Maps owner has the actual installed declarations. Source inventory, hashes,
 checks and explicit unresolved gates are in the

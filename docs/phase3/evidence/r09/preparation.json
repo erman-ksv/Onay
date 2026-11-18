@@ -106,7 +106,16 @@
     "applicationTypecheckAndActualSDKDeclarations": {
       "status": "PASS",
       "logSha256": "70fd412c30ce740b3105e2dd50aad87de5476681a32360f942905cde18611151",
-      "command": "node docs/phase3/R09-sdk-typecheck.cjs mobile/tezjet-app"
+      "command": "node docs/phase3/R09-sdk-typecheck.cjs mobile/tezjet-app",
+      "exactCommitStatus": "PASS",
+      "exactCommitLogSha256": "70fd412c30ce740b3105e2dd50aad87de5476681a32360f942905cde18611151"
+    },
+    "pureSDKPluginProposalHelpers": {
+      "status": "PASS",
+      "runtime": "Node24.22.1",
+      "command": "node docs/phase3/R09-plugin-proposal-check.cjs mobile/tezjet-app",
+      "logSha256": "44dd140c1c77a90bf31c90c5221a21b6a9c8040658cbed10389a2e0660751814",
+      "scope": "Actual SDK transformation helpers on in-memory fixtures; no Expo mod activation/native writes"
     }
   },
   "frozenInstall": {
@@ -132,5 +141,7 @@
     "Initial unbounded npm install rejected for missing 50MiB resource stop guard; it did not run",
     "Guarded alternative accepted and completed within approved floor/growth/inode/time limits",
     "New graph audit approval failed on usage limit before execution; this was not an unsafe-action determination, no bypass/retry"
-  ]
+  ],
+  "implementationSha": "d597ec459e2a3e1eb27b07ec21a73b656ae56e9b",
+  "futureAutolinking": "Installed npm package is eligible for React Native autolinking on a future native build even without Expo plugin activation. Native build/prebuild remains prohibited pending owner permission list and complete merged-manifest review."
 }
