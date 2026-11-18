@@ -1,3 +1,17 @@
+# Native validation continuation — 18 November 2026
+
+Owner now authorizes limited local native prebuild/manifest/Java/Kotlin compilation WITHOUT APK/AAB/installation. Actual execution is **BLOCKED_RESOURCES**: about65MiB free versus6GiB cold-build target; no prepared JDK/SDK/Gradle toolchain confirmed. No prebuild, Gradle task graph/configuration, merge or compilation ran. No new APK/AAB/push/main changes. See `docs/phase3/native-validation/README.md` and timestamped resource receipts. Existing watchdog50MiB/4000inodes remains enforced. Do not retry heavy native actions until safe resources/toolchain exist; no blanket data/cache/worktree cleanup.
+
+Fresh one-attempt pnpm audit **FAIL**: critical0/high2/moderate3 finding occurrences across3 unique advisories, Expo/Metro tooling paths. No reported MapLibre path; native dependency audit not established. No fixes/upgrades/installs applied. Independent QA APPROVE covers resource-gate handling only; Security does not approve beta acceptance while HIGH findings await triage/mitigation. See native-validation/independent-review.md. Earlier audit timeout is HISTORICAL. High picomatch ReDoS requires independent triage before closed beta; retain raw audit evidence, never force-fix. `docs/phase3/native-validation/native-validation-audit.json`.
+
+Product source remains exact reviewed/tested mobile tree5025509f81976c583d5ea712f9911f4de47705ad from source64d6d799/integration4818c0aa. Previous33 targeted tests/TypeScript retained without unnecessary repeats. R08 remains local-contract under review; R09/R10 NOT DONE. Full mergedmanifest/native compile/physical Samsung map behavior remain UNVERIFIED. Permission list is static only; no new permissions/plugin activated. Root alone records actual OneNote/Todoist sync; this local file does not imply delivery.
+
+NO APK/AAB/package/install/push/merge/main/force/reset/clean/paid/R11–R34. Preserve all prior worktrees/E2E/Agent-Factory. Future native authorization does not authorize packaging or phone installation. All older contradictory native prohibitions below are HISTORICAL where superseded by this narrow new owner approval.
+
+---
+
+# HISTORICAL OpenFreeMap checkpoint below
+
 # Current OpenFreeMap R08–R10 local continuation — 18 November 2026
 
 Resume base: `0a7f26d7ab6c216e40fb7bd74e954b3a2bb01294`. Owner has now approved MapLibre React Native11.5.1 and OpenFreeMap public hosting ONLY for limited development/test. Official HTTPS style is `https://tiles.openfreemap.org/styles/liberty`. NETWORK_STATE and WIFI_STATE are conditionally approved only if necessary and missing; this approval does not authorize new location/other permissions or native plugin activation.

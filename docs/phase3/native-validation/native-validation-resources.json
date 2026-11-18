@@ -1,0 +1,83 @@
+{
+  "recordedAt": "2026-11-18T16:23:04.253788+00:00",
+  "base": "2330d03b13d28c97547abb43a17799c275d94237",
+  "status": "BLOCKED_RESOURCES",
+  "freeBytes": 68321280,
+  "freeInodes": 12604,
+  "coldBuildRequiredFreeBytes": 6442450944,
+  "resourceFloorBytes": 52428800,
+  "memoryMiB": {
+    "total": 9968,
+    "available": 9160,
+    "swap": 0
+  },
+  "sizesKiB": {
+    "physicalMobileNodeModules": 398092,
+    "allWorktrees": 3826860,
+    "tmpAccessible": 1675044,
+    "opt": 5728788
+  },
+  "tools": {
+    "java": "OpenJDK runtime21.0.13",
+    "javac": null,
+    "gradle": null,
+    "sdkmanager": null,
+    "adb": null
+  },
+  "sdk": "ANDROID_HOME/ANDROID_SDK_ROOT unset; usualSDKpaths absent; noinstalledSDK/buildtools confirmed",
+  "gradleCache": "GRADLE_USER_HOME unset; /root/.gradle and /workspace/.gradle absent",
+  "prebuild": "NOT RUN_RESOURCE_GATE",
+  "gradleConfiguration": "BLOCKED_RESOURCES",
+  "kotlinCompile": "BLOCKED_RESOURCES",
+  "javaCompile": "BLOCKED_RESOURCES",
+  "mergedManifest": "NOT GENERATED / UNVERIFIED",
+  "nativeCompatibility": "STATIC_ONLY; RN0.81.5catalog min24/target36/compile36/AGP8.11.0/Kotlin2.1.20; MapLibre11.5.1 fallback min24/target34/compile35/AGP8.7.2/Kotlin2.0.21/NDK27.1.12297006/native13.6.1; rootExt overrides SDK fallback, actualresolvedvaluesUNVERIFIED",
+  "sdkPackage": {
+    "version": "11.5.1",
+    "peerDependencies": {
+      "@types/geojson": "^7946.0.0",
+      "@types/react": ">=19.1.0",
+      "expo": ">=54.0.0",
+      "react": ">=19.1.0",
+      "react-native": ">=0.80.0"
+    },
+    "codegenConfig": {
+      "name": "MapLibreReactNativeSpec",
+      "type": "all",
+      "jsSrcsDir": "src",
+      "android": {
+        "javaPackageName": "org.maplibre.reactnative"
+      },
+      "ios": {
+        "componentProvider": {
+          "MLRNCallout": "MLRNCalloutComponentView",
+          "MLRNCamera": "MLRNCameraComponentView",
+          "MLRNImages": "MLRNImagesComponentView",
+          "MLRNImageSource": "MLRNImageSourceComponentView",
+          "MLRNLayer": "MLRNLayerComponentView",
+          "MLRNMapView": "MLRNMapViewComponentView",
+          "MLRNNativeUserLocation": "MLRNNativeUserLocationComponentView",
+          "MLRNPointAnnotation": "MLRNPointAnnotationComponentView",
+          "MLRNRasterSource": "MLRNRasterSourceComponentView",
+          "MLRNRasterDEMSource": "MLRNRasterDEMSourceComponentView",
+          "MLRNGeoJSONSource": "MLRNGeoJSONSourceComponentView",
+          "MLRNVectorSource": "MLRNVectorSourceComponentView"
+        }
+      }
+    }
+  },
+  "artifactInventoryScope": "owned project worktrees/checkpoints/attachments, excludesdependency/git dirs; repeated read-only metadata inventory during reviewer task; no wholemachineabsence claim",
+  "apkAabBefore": [],
+  "apkAabAfter": [],
+  "artifactMetadataUnchanged": true,
+  "newAPK_AABCreatedByReviewer": false,
+  "noCommands": [
+    "noGradle",
+    "noPrebuild",
+    "noInstall",
+    "noDownload",
+    "noDelete",
+    "noPush",
+    "noSourceEdits"
+  ]
+}
