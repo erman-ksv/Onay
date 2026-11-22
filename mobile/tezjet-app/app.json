@@ -27,7 +27,8 @@
         {
           "locationWhenInUsePermission": "Onay использует местоположение только по запросу, чтобы оформить поездку."
         }
-      ]
+      ],
+      "@maplibre/maplibre-react-native"
     ],
     "ios": {
       "supportsTablet": false,
