@@ -6,6 +6,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { performance } from "node:perf_hooks";
+import { assertOnayTestPools, closeTestPool, validateOnayTestDatabaseUrl } from "../test/postgres-test-guard.mjs";
 
 // Use the production HTTP app and adapters. PostgreSQL is mandatory, and
 // all application tables are cloned with their real columns/indexes into a private
@@ -23,8 +24,8 @@ let schemaCreated = false;
 before(async () => {
   assert.ok(process.env.DATABASE_URL, "DATABASE_URL is required: configured-route order regressions must execute real PostgreSQL.");
   const originalUrl = process.env.DATABASE_URL;
-  const isolatedUrl = new URL(originalUrl);
-  isolatedUrl.searchParams.set("options", `${isolatedUrl.searchParams.get("options") ?? ""} -c search_path=${schema}`.trim());
+  const isolatedUrl = validateOnayTestDatabaseUrl(originalUrl);
+  isolatedUrl.searchParams.set("options", `-c search_path=${schema}`);
   isolatedUrl.searchParams.set("application_name", applicationName);
   process.env.DATABASE_URL = isolatedUrl.href;
   process.env.TEZJET_STORAGE_ADAPTER = "postgres";
@@ -56,6 +57,7 @@ before(async () => {
   production = await import(pathToFileURL(entry).href);
   database = production.pool;
   adminPool = new database.constructor({ connectionString: originalUrl, max: 4 });
+  await assertOnayTestPools(database, adminPool);
   await adminPool.query(`CREATE SCHEMA "${schema}"`);
   schemaCreated = true;
   for (const table of tables) {
@@ -70,13 +72,21 @@ before(async () => {
   baseUrl = `http://127.0.0.1:${server.address().port}/api`;
 }, { timeout: 30_000 });
 
-after(async () => {
+after(async t => {
   try {
     if (server?.listening) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
-    if (database) await database.end();
-    if (schemaCreated && adminPool) await adminPool.query(`DROP SCHEMA "${schema}" CASCADE`);
+    await closeTestPool(database);
+    if (schemaCreated && adminPool) {
+      await adminPool.query(`DROP SCHEMA "${schema}" CASCADE`);
+      const { rows } = await adminPool.query(
+        "SELECT NOT EXISTS (SELECT FROM pg_catalog.pg_namespace WHERE nspname = $1) AS schema_absent",
+        [schema],
+      );
+      assert.equal(rows[0]?.schema_absent, true, "Queue-load schema cleanup could not be confirmed.");
+      t.diagnostic("Queue-load schema absence confirmed.");
+    }
   } finally {
-    if (adminPool) await adminPool.end();
+    await closeTestPool(adminPool);
     if (moduleDirectory) await rm(moduleDirectory, { recursive: true, force: true });
     for (const [key, value] of Object.entries(originalEnv)) {
       if (value === undefined) delete process.env[key];

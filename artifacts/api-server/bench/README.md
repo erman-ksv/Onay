@@ -1,6 +1,7 @@
 # Bounded API and queue load
 
-Run after applying migrations to a dedicated test PostgreSQL database:
+Use the connection and guarded test migrations from the
+[local PostgreSQL 16 setup](../README.md#api-integration-checks).
 
 ```sh
 pnpm --filter @workspace/api-server run test:load

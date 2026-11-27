@@ -1,0 +1,33 @@
+name: onay-local-pg16
+
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_PASSWORD: ${ONAY_PG_ADMIN_PASSWORD:?Set ONAY_PG_ADMIN_PASSWORD}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      ONAY_PG_DEV_PASSWORD: ${ONAY_PG_DEV_PASSWORD:?Set ONAY_PG_DEV_PASSWORD}
+      ONAY_PG_TEST_PASSWORD: ${ONAY_PG_TEST_PASSWORD:?Set ONAY_PG_TEST_PASSWORD}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-local/init.sql:/docker-entrypoint-initdb.d/10-onay.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          result=$$(PGPASSWORD="$$ONAY_PG_TEST_PASSWORD" PGREQUIREAUTH=scram-sha-256 PGCONNECT_TIMEOUT=2
+          psql -X -w -At -h 127.0.0.1 -p 5432 -U onay_test_user -d onay_test
+          -c "SELECT control.system_identifier > 0 AND session_user = 'onay_test_user'
+          AND pg_catalog.shobj_description(db.oid, 'pg_database') = 'onay-local-pg16-test'
+          FROM pg_catalog.pg_database AS db CROSS JOIN pg_catalog.pg_control_system() AS control
+          WHERE db.datname = current_database() AND db.datname = 'onay_test'")
+          && test "$$result" = t
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

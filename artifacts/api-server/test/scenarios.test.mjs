@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 import { io } from "socket.io-client";
+import { assertOnayTestPools, closeTestPool } from "./postgres-test-guard.mjs";
 
 const port = 41_000 + (process.pid % 1_000);
 const baseUrl = `http://127.0.0.1:${port}/api`;
@@ -19,6 +20,7 @@ const queueLocation = {
 
 let serverProcess;
 let adminPool;
+let applicationPoolProbe;
 let isolatedDatabaseUrl;
 let schemaCreated = false;
 const sockets = [];
@@ -172,7 +174,7 @@ async function createOrder(token, pickupPoint, seats = 1) {
 }
 
 function startApiServer(overrides = {}) {
-  return spawn(process.execPath, ["--enable-source-maps", "./dist/index.mjs"], {
+  return spawn(process.execPath, ["--import", "./test/postgres-test-startup.mjs", "--enable-source-maps", "./dist/index.mjs"], {
     cwd: new URL("..", import.meta.url),
     env: {
       ...process.env,
@@ -214,14 +216,17 @@ async function resetOwnedState(passengerToken, driverTokens) {
 before(async () => {
   assert.ok(process.env.DATABASE_URL, "HTTP scenarios require real PostgreSQL, including restart and pending-offer recovery.");
   adminPool = new Pool({ connectionString: process.env.DATABASE_URL, max: 2 });
+  const isolatedUrl = new URL(process.env.DATABASE_URL);
+  isolatedUrl.searchParams.set("options", `${isolatedUrl.searchParams.get("options") ?? ""} -c search_path=${schema}`.trim());
+  isolatedDatabaseUrl = isolatedUrl.href;
+  applicationPoolProbe = new Pool({ connectionString: isolatedDatabaseUrl, max: 1 });
+  await assertOnayTestPools(adminPool, applicationPoolProbe);
+  await closeTestPool(applicationPoolProbe);
   await adminPool.query(`CREATE SCHEMA "${schema}"`);
   schemaCreated = true;
   for (const table of tables) {
     await adminPool.query(`CREATE TABLE "${schema}"."${table}" (LIKE "public"."${table}" INCLUDING ALL)`);
   }
-  const isolatedUrl = new URL(process.env.DATABASE_URL);
-  isolatedUrl.searchParams.set("options", `${isolatedUrl.searchParams.get("options") ?? ""} -c search_path=${schema}`.trim());
-  isolatedDatabaseUrl = isolatedUrl.href;
   serverProcess = startApiServer();
   await waitForServer();
 });
@@ -232,7 +237,8 @@ after(async () => {
   }
   await stopApiServer();
   if (schemaCreated && adminPool) await adminPool.query(`DROP SCHEMA "${schema}" CASCADE`);
-  if (adminPool) await adminPool.end();
+  await closeTestPool(applicationPoolProbe);
+  if (adminPool) await closeTestPool(adminPool);
 });
 
 test("covers OTP auth, FIFO offers, Point C locks, Point D pooling, and realtime recovery", async t => {

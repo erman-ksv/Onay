@@ -6,6 +6,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import express from "express";
 import { build } from "esbuild";
+import { assertOnayTestPools, closeTestPool } from "./postgres-test-guard.mjs";
 
 // Exercise the production adapters, routes, authentication middleware, and
 // controllers against a private PostgreSQL schema. A missing database fails
@@ -27,8 +28,38 @@ let production;
 let server;
 let baseUrl;
 let schemaCreated = false;
+let suiteSetup;
+let suiteCleanup;
 
-before(async () => {
+async function runCleanup(message, steps, errors = []) {
+  for (const [description, step] of steps) {
+    try {
+      await step();
+    } catch (error) {
+      errors.push(new Error(description, { cause: error }));
+    }
+  }
+  if (errors.length === 1) throw errors[0];
+  if (errors.length > 1) throw new AggregateError(errors, message);
+}
+
+async function cleanupTransaction(client, errors, nextStep) {
+  let discardClient = true;
+  let released = false;
+  await runCleanup("PostgreSQL transaction or cleanup failed.", [
+    ["Roll back the PostgreSQL transaction", async () => {
+      await client.query("ROLLBACK");
+      discardClient = false;
+    }],
+    ["Release the PostgreSQL client", () => {
+      client.release(discardClient);
+      released = true;
+    }],
+    [nextStep[0], () => nextStep[1](!discardClient && released)],
+  ], errors);
+}
+
+async function setupSuite() {
   assert.ok(process.env.DATABASE_URL, "DATABASE_URL is required: account-role regressions must run against actual PostgreSQL.");
   const originalUrl = process.env.DATABASE_URL;
   const isolatedUrl = new URL(originalUrl);
@@ -66,6 +97,7 @@ before(async () => {
   production = await import(pathToFileURL(entry).href);
   database = production.pool;
   adminPool = new database.constructor({ connectionString: originalUrl, max: 4 });
+  await assertOnayTestPools(database, adminPool);
   await adminPool.query(`CREATE SCHEMA "${schema}"`);
   schemaCreated = true;
   for (const table of tables) {
@@ -84,22 +116,55 @@ before(async () => {
     const listener = app.listen(0, "127.0.0.1", () => resolve(listener));
   });
   baseUrl = `http://127.0.0.1:${server.address().port}/api`;
-}, { timeout: 30_000 });
+}
 
-after(async () => {
-  try {
-    if (server) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
-    if (database) await database.end();
-    if (schemaCreated && adminPool) await adminPool.query(`DROP SCHEMA "${schema}" CASCADE`);
-  } finally {
-    if (adminPool) await adminPool.end();
-    if (moduleDirectory) await rm(moduleDirectory, { recursive: true, force: true });
-    for (const [key, value] of Object.entries(originalEnv)) {
+async function cleanupSuite(errors = []) {
+  const message = errors.length ? "Account roles setup and cleanup failed." : "Account roles suite cleanup failed.";
+  let serverClosed = false;
+  let applicationClosed = false;
+  await runCleanup(message, [
+    ["Close the HTTP server", async () => {
+      if (server) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+      serverClosed = true;
+    }],
+    ["Close the application PostgreSQL pool", async () => {
+      await closeTestPool(database);
+      applicationClosed = true;
+    }],
+    ["Drop the account roles test schema", async () => {
+      if (!schemaCreated) return;
+      if (!serverClosed || !applicationClosed) throw new Error(`Cleanup not confirmed for schema ${schema}`);
+      await adminPool.query(`DROP SCHEMA "${schema}" CASCADE`);
+    }],
+    ["Close the admin PostgreSQL pool", () => closeTestPool(adminPool)],
+    ["Remove the temporary module directory", async () => {
+      if (moduleDirectory) await rm(moduleDirectory, { recursive: true, force: true });
+    }],
+    ...Object.entries(originalEnv).map(([key, value]) => [`Restore ${key}`, () => {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
-    }
+    }]),
+  ], errors);
+}
+
+function finishSuite() {
+  return suiteCleanup ??= Promise.resolve(suiteSetup).then(
+    () => cleanupSuite(),
+    error => cleanupSuite([error]),
+  );
+}
+
+before(async () => {
+  suiteSetup = setupSuite();
+  try {
+    await suiteSetup;
+  } catch {
+    // Report cleanup failures together with the setup error before the runner records the hook failure.
+    await finishSuite();
   }
-});
+}, { timeout: 30_000 });
+
+after(finishSuite);
 
 const location = { lat: 41.3111, lng: 69.2797, timestamp: 1 };
 const stopC = { id: "role-c", code: "C", name: "Role C", sequence: 1, position: 1 };
@@ -117,13 +182,22 @@ function freshPhone() {
 async function fixture(t, adapter = store) {
   const users = [];
   const phones = [];
+  const routeIds = [];
   if (adapter instanceof production.PostgresStore) t.after(async () => {
     const ids = users.map(user => user.id);
-    await database.query("DELETE FROM tezjet_orders WHERE passenger_id = ANY($1::text[]) OR driver_id = ANY($1::text[]) OR offered_driver_id = ANY($1::text[])", [ids]);
-    await database.query("DELETE FROM tezjet_driver_queue WHERE driver_id = ANY($1::text[])", [ids]);
-    await database.query("DELETE FROM tezjet_otp_challenges WHERE phone_number = ANY($1::text[])", [phones]);
-    await database.query("DELETE FROM tezjet_users WHERE id = ANY($1::text[])", [ids]);
+    await runCleanup("Account roles fixture cleanup failed.", [
+      ["Delete fixture orders", () =>
+        database.query("DELETE FROM tezjet_orders WHERE passenger_id = ANY($1::text[]) OR driver_id = ANY($1::text[]) OR offered_driver_id = ANY($1::text[])", [ids])],
+      ["Delete fixture queue entries", () =>
+        database.query("DELETE FROM tezjet_driver_queue WHERE driver_id = ANY($1::text[])", [ids])],
+      ["Delete fixture OTP challenges", () =>
+        database.query("DELETE FROM tezjet_otp_challenges WHERE phone_number = ANY($1::text[])", [phones])],
+      ["Delete fixture users", () =>
+        database.query("DELETE FROM tezjet_users WHERE id = ANY($1::text[])", [ids])],
+      ...routeIds.map(id => [`Delete fixture route ${id}`, () => adapter.deleteRoute(id)]),
+    ]);
   });
+  const ownRoute = id => { routeIds.push(id); };
   const ownUser = user => {
     users.push(user);
     phones.push(user.phoneNumber);
@@ -146,7 +220,7 @@ async function fixture(t, adapter = store) {
     await adapter.setDriverApproval(driver.id, "approved");
     return structuredClone(await adapter.getUser(driver.id));
   };
-  return { adapter, createUser, approvedDriver, orderInput, queueInput, ownUser };
+  return { adapter, createUser, approvedDriver, orderInput, queueInput, ownUser, ownRoute };
 }
 
 function snapshot(adapter, userId) {
@@ -217,6 +291,7 @@ async function waitForBlockedTransactions(count) {
 async function overlappingAccount(userId, actions) {
   const blocker = await adminPool.connect();
   const pending = [];
+  const errors = [];
   try {
     await blocker.query("BEGIN");
     await blocker.query(`SELECT id FROM "${schema}".tezjet_users WHERE id = $1 FOR UPDATE`, [userId]);
@@ -226,10 +301,10 @@ async function overlappingAccount(userId, actions) {
     }
     await blocker.query("COMMIT");
     return await Promise.all(pending);
+  } catch (error) {
+    errors.push(error);
   } finally {
-    await blocker.query("ROLLBACK");
-    blocker.release();
-    await Promise.all(pending);
+    await cleanupTransaction(blocker, errors, ["Wait for the overlapping operations", () => Promise.all(pending)]);
   }
 }
 
@@ -237,6 +312,7 @@ test("PostgreSQL the actual account-role migration backfills legacy modes and pr
   const migrationSchema = `role_backfill_${randomUUID().replaceAll("-", "")}`;
   const migrationSql = await readFile(path.resolve(apiRoot, "../../lib/db/drizzle/0002_account_roles.sql"), "utf8");
   const client = await adminPool.connect();
+  const errors = [];
   let created = false;
   try {
     await client.query(`CREATE SCHEMA "${migrationSchema}"`);
@@ -260,10 +336,13 @@ test("PostgreSQL the actual account-role migration backfills legacy modes and pr
     assert.equal(columns[0].is_nullable, "NO");
     const { rows: inserted } = await client.query("INSERT INTO tezjet_users (id, role) VALUES ('new-passenger', 'passenger') RETURNING roles");
     assert.deepEqual(inserted[0].roles, ["passenger"]);
+  } catch (error) {
+    errors.push(error);
   } finally {
-    await client.query("ROLLBACK");
-    client.release();
-    if (created) await adminPool.query(`DROP SCHEMA "${migrationSchema}" CASCADE`);
+    await cleanupTransaction(client, errors, ["Drop the migration test schema", async clientFinished => {
+      if (created && !clientFinished) throw new Error(`Cleanup not confirmed for schema ${migrationSchema}`);
+      if (created) await adminPool.query(`DROP SCHEMA "${migrationSchema}" CASCADE`);
+    }]);
   }
 });
 
@@ -441,8 +520,9 @@ test("HTTP admin route listing filters active and inactive routes without modify
   const activeId = `active-${randomUUID()}`;
   const inactiveId = `inactive-${randomUUID()}`;
   await store.createRoute({ id: activeId, name: "Active test route", pricePerStopKzt: 500, active: true });
+  f.ownRoute(activeId);
   await store.createRoute({ id: inactiveId, name: "Inactive test route", pricePerStopKzt: 500, active: false });
-  t.after(async () => { await store.deleteRoute(activeId); await store.deleteRoute(inactiveId); });
+  f.ownRoute(inactiveId);
   const activeBefore = await store.getRoute(activeId);
   const inactiveBefore = await store.getRoute(inactiveId);
   assert.equal((await request("/admin/routes?active=true")).status, 401);
@@ -482,7 +562,7 @@ test("HTTP admin route detail protects access, returns stops, and handles missin
   const created = await store.createRoute({
     id: routeId, name: "Test admin route", pricePerStopKzt: 700, active: true,
   });
-  t.after(async () => { await store.deleteRoute(routeId); });
+  f.ownRoute(routeId);
   const stop = await store.addRouteStop(routeId, { code: "A", name: "Admin stop A", sequence: 1, position: 1 });
 
   const path = `/admin/routes/${routeId}`;

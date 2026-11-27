@@ -31,31 +31,95 @@ pnpm --filter @workspace/api-server run dev
 
 The managed workflow supplies `PORT`. Set `SESSION_SECRET` for production. Storage selection is explicit:
 
-- Tests use the in-memory adapter.
-- Development uses in-memory storage by default. To test PostgreSQL, set `TEZJET_STORAGE_ADAPTER=postgres` and `DATABASE_URL`.
-- Production refuses to start unless `TEZJET_STORAGE_ADAPTER=postgres` and `DATABASE_URL` are configured; it will not silently run with volatile in-memory data.
+- Development uses in-memory storage by default. Use `onay_local` to develop with durable PostgreSQL storage.
+- The API suite includes in-memory tests and real PostgreSQL integration tests. The integration tests use the dedicated `onay_test` database.
+- Production requires `TEZJET_STORAGE_ADAPTER=postgres` and a separate production database.
 
-Provision the PostgreSQL database and apply the current Drizzle schema before enabling the PostgreSQL adapter:
+## Local PostgreSQL 16
+
+From the repository root, use the dedicated [local Compose file](../../deploy/onay/compose.local.yaml).
+It publishes PostgreSQL 16 on `127.0.0.1:55432` and uses a volume dedicated to the
+`onay-local-pg16` Compose project. The [staging stack](../../deploy/onay/README.md)
+uses a separate Compose project and database.
+
+Generate three passwords once on a fresh setup and keep them in an external
+password manager. Export the same values in later shells. The Docker
+entrypoint creates `onay_local` for `onay_local_user` and `onay_test` for
+`onay_test_user` on first initialization. Each role owns its own database,
+has no superuser, database-creation or role-creation privileges, and has no
+connection grant to the other database. Initialization runs only on an empty
+volume. The same passwords and volume are reused on restart.
 
 ```bash
-pnpm --filter @workspace/db run push
+ONAY_PG_ADMIN_PASSWORD="$(openssl rand -hex 32)" &&
+  ONAY_PG_DEV_PASSWORD="$(openssl rand -hex 32)" &&
+  ONAY_PG_TEST_PASSWORD="$(openssl rand -hex 32)" &&
+  export ONAY_PG_ADMIN_PASSWORD ONAY_PG_DEV_PASSWORD ONAY_PG_TEST_PASSWORD
+
+ONAY_PG_SYSTEM_IDENTIFIER="$(bash deploy/onay/postgres-local/start.sh)" &&
+  export ONAY_PG_SYSTEM_IDENTIFIER
 ```
 
-CI provisions PostgreSQL, applies the Drizzle schema, runs the API regression scenarios against the PostgreSQL adapter, verifies that users and orders survive an API process restart, and tests concurrent duplicate acceptance of the same order. Offer assignment, reserved seats, acceptance, rejection, and cancellation use the store's transaction boundaries. Before production launch, complete deployment-specific security and load testing.
+Use the launcher again in later shells after restoring the saved passwords.
+It verifies the current Docker context resolves to a local Unix socket, pins the
+Compose project name and reads the system identifier from the running container's
+data directory. Health checks authenticate over TCP as `onay_test_user`.
+An existing volume initialized with an older setup needs a separately reviewed
+upgrade for the role and authentication settings. Keep the volume and investigate
+if the launcher reports it as unhealthy.
 
-## Release scenario checks
-
-Run the API regression scenarios from the workspace root:
+Use the development role for the API and apply the existing versioned migrations
+to the development database before starting it.
 
 ```bash
-pnpm test
+(
+  export DATABASE_URL="postgresql://onay_local_user:${ONAY_PG_DEV_PASSWORD}@127.0.0.1:55432/onay_local"
+  export TEZJET_STORAGE_ADAPTER=postgres
+  export PORT=5000
+  pnpm --filter @workspace/db run migrate &&
+    pnpm --filter @workspace/api-server run dev
+)
 ```
 
-The check builds the API, starts an isolated test server, and verifies OTP
-registration and login session invalidation, FIFO driver queue behavior, Point
-C seat locks and status transitions, Point D pooling, and Socket.io realtime
-events. It uses development OTP responses and does not require external
-services.
+## API integration checks
+
+Use the test role to apply the same migrations and run the normal test suite.
+
+```bash
+(
+  export DATABASE_URL="postgresql://onay_test_user:${ONAY_PG_TEST_PASSWORD}@127.0.0.1:55432/onay_test"
+  pnpm --filter @workspace/api-server run test:migrate &&
+    pnpm test
+)
+```
+
+The migration, integration and load commands clear inherited PostgreSQL client
+settings. Every new test connection checks the system identifier from the
+launcher, the database, the search path and the login's effective access.
+The test role must have no granted role memberships or connectivity to other
+databases. The test migration applies the existing Drizzle migration files
+through the same verified connection. Integration tests create and clean up
+private schemas. CI and Driver Route QA use the same launcher. Use the same
+test connection for [bounded load checks](bench/README.md).
+
+The GPS integration test is excluded from the regular suite. Run it explicitly
+from the repository root as an unprivileged user on Linux or WSL with working
+user, mount and network namespaces. Set `ONAY_GPS_PGBIN` to a trusted PostgreSQL
+16 binary directory. Install the API dependencies before running.
+
+```sh
+ONAY_GPS_PGBIN=/path/to/postgresql/16/bin bash deploy/onay/postgres-local/gps-launcher.sh
+```
+
+The launcher creates a fresh data directory, a private `/var/run/postgresql`
+mount and a socket on port 5432. It uses peer authentication for
+`onay_test_user` and records the identifier from that directory's
+`pg_controldata`. Both test pools verify the pinned instance and restricted
+role on each physical connection before use. The launcher checks negative
+cases and reconnects, applies migrations, runs only GPS, verifies that the
+fixture schema is absent and stops and removes its disposable cluster. A
+direct GPS invocation outside this environment is blocked. The launcher
+trusts the invoking OS user and the selected PostgreSQL binaries.
 
 ## API errors and logs
 

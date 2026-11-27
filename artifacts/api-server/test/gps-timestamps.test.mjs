@@ -5,22 +5,22 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { closeTestPool } from "./postgres-test-guard.mjs";
+import { requireGpsClusterIdentityVerification } from "./postgres-test-preflight.mjs";
 
 // Real HTTP middleware and PostgreSQL; private migrated tables, no SMS/provider.
 const apiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const schema = "gps_timestamp_" + randomUUID().replaceAll("-", "");
-const tables = ["tezjet_offer_policy", "tezjet_users", "tezjet_otp_challenges", "otp_rate_limits", "tezjet_driver_queue", "tezjet_orders", "tezjet_device_registrations", "tezjet_routes", "tezjet_admin_audit_events"];
+const tables = ["tezjet_offer_policy", "tezjet_users", "tezjet_otp_challenges", "otp_rate_limits", "tezjet_driver_queue", "tezjet_orders", "tezjet_device_registrations", "tezjet_routes", "tezjet_route_order_requests", "tezjet_closed_route_order_requests", "tezjet_admin_audit_events"];
 const keys = ["DATABASE_URL", "NODE_ENV", "TEZJET_STORAGE_ADAPTER", "SESSION_SECRET", "LOG_LEVEL", "REQUIRE_DRIVER_APPROVAL", "PYATAK_CENTER_LAT", "PYATAK_CENTER_LNG"];
 const original = Object.fromEntries(keys.map(key => [key, process.env[key]]));
-let directory, production, database, adminPool, server, baseUrl, schemaCreated = false;
+let admission, directory, production, database, adminPool, server, baseUrl, schemaCreated = false;
 let sequence = 0;
 
 before(async () => {
   assert.ok(process.env.DATABASE_URL, "DATABASE_URL required: GPS timestamp regressions must execute PostgreSQL");
-  const originalUrl = process.env.DATABASE_URL;
-  const url = new URL(originalUrl);
-  url.searchParams.set("options", ((url.searchParams.get("options") ?? "") + " -c search_path=" + schema).trim());
-  process.env.DATABASE_URL = url.href;
+  admission = requireGpsClusterIdentityVerification();
+  const connectionString = process.env.DATABASE_URL;
   process.env.NODE_ENV = "production";
   process.env.TEZJET_STORAGE_ADAPTER = "postgres";
   process.env.SESSION_SECRET = "gps-timestamp-regression-secret-at-least-32-characters";
@@ -28,7 +28,7 @@ before(async () => {
   process.env.REQUIRE_DRIVER_APPROVAL = "true";
   process.env.PYATAK_CENTER_LAT = "41.3111";
   process.env.PYATAK_CENTER_LNG = "69.2797";
-  directory = await mkdtemp(path.join(apiRoot, ".gps-timestamp-test-"));
+  directory = await mkdtemp(path.join(admission.scratch, "bundle."));
   const entry = path.join(directory, "production.mjs");
   await build({
     stdin: { contents: [
@@ -41,29 +41,60 @@ before(async () => {
     external: ["pg-native", "pino", "pino-http", "socket.io"],
     banner: { js: 'import { createRequire as testCreateRequire } from "node:module"; const require = testCreateRequire(import.meta.url);' },
   });
-  production = await import(pathToFileURL(entry).href);
+  const optionsKey = Symbol.for("onay.postgres-test.connection-options");
+  assert.ok(!Reflect.has(globalThis, optionsKey), "GPS requires its own connection verifier.");
+  const applicationOptions = admission.connectionOptions(schema);
+  Reflect.set(globalThis, optionsKey, applicationOptions);
+  try {
+    production = await import(pathToFileURL(entry).href);
+  } finally {
+    Reflect.deleteProperty(globalThis, optionsKey);
+  }
   database = production.pool;
-  adminPool = new database.constructor({ connectionString: originalUrl, max: 2 });
+  assert.equal(database.options.onConnect, applicationOptions.onConnect);
+  assert.equal(database.options.connectionString, connectionString);
+  assert.equal(database.totalCount, 0);
+  adminPool = new database.constructor({ connectionString, ...admission.connectionOptions("public"), max: 2 });
+  await database.query("SELECT 1");
+  await adminPool.query("SELECT 1");
+  admission.assertCurrent();
   await adminPool.query('CREATE SCHEMA "' + schema + '"');
   schemaCreated = true;
   for (const table of tables) await adminPool.query('CREATE TABLE "' + schema + '"."' + table + '" (LIKE "public"."' + table + '" INCLUDING ALL)');
   await production.store.initialize();
-  server = await new Promise(resolve => { const listener = production.app.listen(0, "127.0.0.1", () => resolve(listener)); });
+  await new Promise((resolve, reject) => {
+    server = production.app.listen(0, "127.0.0.1", error => error ? reject(error) : resolve());
+  });
   baseUrl = "http://127.0.0.1:" + server.address().port + "/api";
 }, { timeout: 30_000 });
 
-after(async () => {
+after(async t => {
+  const errors = [];
   try {
     if (server?.listening) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
-    if (database) await database.end();
-    if (schemaCreated && adminPool) await adminPool.query('DROP SCHEMA "' + schema + '" CASCADE');
+    await closeTestPool(database);
+    if (schemaCreated && adminPool) {
+      admission.assertCurrent();
+      await adminPool.query('DROP SCHEMA "' + schema + '" CASCADE');
+      const { rows } = await adminPool.query(
+        "SELECT NOT EXISTS (SELECT FROM pg_catalog.pg_namespace WHERE nspname = $1) AS absent", [schema],
+      );
+      assert.equal(rows[0]?.absent, true);
+      t.diagnostic("GPS test schema absence confirmed.");
+    }
+  } catch (error) {
+    errors.push(error);
   } finally {
-    if (adminPool) await adminPool.end();
-    if (directory) await rm(directory, { recursive: true, force: true });
     for (const [key, value] of Object.entries(original)) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
     }
+    const cleanup = await Promise.allSettled([
+      closeTestPool(database), closeTestPool(adminPool),
+      directory && rm(directory, { recursive: true, force: true }),
+    ]);
+    for (const result of cleanup) if (result.status === "rejected") errors.push(result.reason);
   }
+  if (errors.length) throw new AggregateError(errors, "GPS cleanup failed", { cause: errors[0] });
 });
 
 async function actor(role = "driver", previous) {

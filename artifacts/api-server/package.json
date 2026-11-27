@@ -7,9 +7,10 @@
     "dev": "export NODE_ENV=development && pnpm run build && pnpm run start",
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
-    "test": "pnpm run build && node --test test/*.test.mjs",
+    "test": "pnpm run build && node ./test/run-postgres-check.mjs test",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:load": "pnpm run build && node --test bench/queue-load.test.mjs"
+    "test:load": "pnpm run build && node ./test/run-postgres-check.mjs load",
+    "test:migrate": "node ./test/run-postgres-check.mjs migrate"
   },
   "dependencies": {
     "@workspace/api-zod": "workspace:*",

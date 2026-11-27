@@ -5,6 +5,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { assertOnayTestPools, closeTestPool } from "./postgres-test-guard.mjs";
 
 // These tests execute the production adapter and controllers against real
 // PostgreSQL. A private schema prevents expiry scans or rollback triggers from
@@ -57,6 +58,7 @@ before(async () => {
   // The real node-postgres constructor exported through the DB package avoids
   // a new dependency and gives the barrier its own physical connections.
   adminPool = new database.constructor({ connectionString: originalUrl, max: 4 });
+  await assertOnayTestPools(database, adminPool);
   await adminPool.query(`CREATE SCHEMA "${schema}"`);
   schemaCreated = true;
   for (const table of tables) {
@@ -74,10 +76,10 @@ before(async () => {
 
 after(async () => {
   try {
-    if (database) await database.end();
+    if (database) await closeTestPool(database);
     if (schemaCreated && adminPool) await adminPool.query(`DROP SCHEMA "${schema}" CASCADE`);
   } finally {
-    if (adminPool) await adminPool.end();
+    if (adminPool) await closeTestPool(adminPool);
     if (moduleDirectory) await rm(moduleDirectory, { recursive: true, force: true });
     for (const [key, value] of Object.entries(originalEnv)) {
       if (value === undefined) delete process.env[key];

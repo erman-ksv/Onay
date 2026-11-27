@@ -5,6 +5,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { assertOnayTestPools, closeTestPool } from "./postgres-test-guard.mjs";
 
 // Production adapters, real PostgreSQL transactions, and a private schema.
 // Store methods accept an explicit clock: advancing it verifies the normal
@@ -53,6 +54,7 @@ before(async () => {
   const production = await import(pathToFileURL(entry).href);
   database = production.pool;
   adminPool = new database.constructor({ connectionString: originalUrl, max: 4 });
+  await assertOnayTestPools(database, adminPool);
   await adminPool.query(`CREATE SCHEMA "${schema}"`);
   schemaCreated = true;
   for (const table of tables) {
@@ -67,10 +69,10 @@ before(async () => {
 
 after(async () => {
   try {
-    if (database) await database.end();
+    if (database) await closeTestPool(database);
     if (schemaCreated && adminPool) await adminPool.query(`DROP SCHEMA "${schema}" CASCADE`);
   } finally {
-    if (adminPool) await adminPool.end();
+    if (adminPool) await closeTestPool(adminPool);
     if (moduleDirectory) await rm(moduleDirectory, { recursive: true, force: true });
     for (const [key, value] of Object.entries(originalEnv)) {
       if (value === undefined) delete process.env[key];

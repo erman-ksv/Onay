@@ -11,6 +11,12 @@ out-tsc
 # dependencies
 node_modules
 
+# API integration-test reports and temporary bundles
+/artifacts/api-server/artifacts/queue-load/
+/artifacts/api-server/.*-test-*/
+/artifacts/api-server/.offer-policy-memory-*/
+/artifacts/driver-route-qa/
+
 # IDEs and editors
 /.idea
 .project

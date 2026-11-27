@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import { assertOnayTestPools, closeTestPool } from './postgres-test-guard.mjs';
 
 const apiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dbRoot = path.resolve(apiRoot, '../../lib/db');
@@ -21,10 +22,11 @@ test('actual upgrade through0015 adds policy without changing live deadlines or 
   const url = new URL(process.env.DATABASE_URL);
   url.searchParams.set('options', `${url.searchParams.get('options') ?? ''} -c search_path=${schema}`.trim());
   const pool = new Pool({ connectionString: url.href, max: 2 });
+  await assertOnayTestPools(admin, pool);
   const oldFolder = await mkdtemp(path.join(tmpdir(), 'onay-offer-policy-upgrade-'));
   let created = false;
-  t.after(async () => { try { await pool.end(); if (created) await admin.query(`DROP SCHEMA "${schema}" CASCADE`); }
-    finally { await admin.end(); await rm(oldFolder, { recursive: true, force: true }); } });
+  t.after(async () => { try { await closeTestPool(pool); if (created) await admin.query(`DROP SCHEMA "${schema}" CASCADE`); }
+    finally { await closeTestPool(admin); await rm(oldFolder, { recursive: true, force: true }); } });
   const journal = JSON.parse(await readFile(path.join(migrationsFolder, 'meta/_journal.json'), 'utf8'));
   const old = { ...journal, entries: journal.entries.filter(entry => entry.idx <= 15) };
   const addition = journal.entries.find(entry => entry.tag === '0016_offer_timeout_policy');

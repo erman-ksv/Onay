@@ -9,6 +9,7 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { io as createSocket } from "socket.io-client";
+import { assertOnayTestPools, closeTestPool } from "./postgres-test-guard.mjs";
 
 // Real Express, production JSON logging, Socket.IO, and mandatory PostgreSQL.
 // SQL failures are generated inside our private schema, never by mocking SQL.
@@ -28,6 +29,7 @@ const forbidden = [...Object.values(sentinels), secret];
 let adminPool;
 let child;
 let directory;
+let applicationPoolProbe;
 let fixture;
 let baseUrl;
 let isolatedDatabaseUrl;
@@ -52,6 +54,7 @@ import { AppError, toPublicError, serializeSafeError } from "./src/utils/errors"
 import { errorHandler } from "./src/middleware/errorHandler";
 import { logger } from "./src/lib/logger";
 import { createRealtimeServer } from "./src/socket";
+import { assertOnayTestPools as assertChildPool } from "./test/postgres-test-guard.mjs";
 const sentinels = ${JSON.stringify(sentinels)};
 let providerMode = "upstream";
 globalThis.fetch = async (_url, options) => {
@@ -70,6 +73,7 @@ globalThis.fetch = async (_url, options) => {
   return new Response(sentinels.upstream + " address=" + sentinels.address, { status: 429 });
 };
 assert.ok(store instanceof PostgresStore);
+await assertChildPool(pool);
 await store.initialize();
 const user = await store.createUser({ role: "passenger", fullName: "Error regression passenger", phoneNumber: "+77000000001", locale: "ru" });
 const admin = await store.createUser({ role: "admin", fullName: "Error regression administrator", phoneNumber: "+77000000002", locale: "ru" });
@@ -161,10 +165,13 @@ function privateUrl(original, searchPath) {
 before(async () => {
   assert.ok(process.env.DATABASE_URL, "DATABASE_URL is required: safe-error regressions must execute real PostgreSQL.");
   adminPool = new Pool({ connectionString: process.env.DATABASE_URL, max: 2 });
+  isolatedDatabaseUrl = privateUrl(process.env.DATABASE_URL, schema);
+  applicationPoolProbe = new Pool({ connectionString: isolatedDatabaseUrl, max: 1 });
+  await assertOnayTestPools(adminPool, applicationPoolProbe);
+  await closeTestPool(applicationPoolProbe);
   await adminPool.query(`CREATE SCHEMA "${schema}"`);
   schemaCreated = true;
   for (const table of tables) await adminPool.query(`CREATE TABLE "${schema}"."${table}" (LIKE "public"."${table}" INCLUDING ALL)`);
-  isolatedDatabaseUrl = privateUrl(process.env.DATABASE_URL, schema);
   directory = await mkdtemp(path.join(apiRoot, ".api-errors-test-"));
   const entry = path.join(directory, "production.mjs");
   await build({
@@ -203,7 +210,8 @@ after(async () => {
     if (schemaCreated) await adminPool.query(`DROP SCHEMA "${schema}" CASCADE`);
     if (emptySchemaCreated) await adminPool.query(`DROP SCHEMA "${emptySchema}" CASCADE`);
   } finally {
-    if (adminPool) await adminPool.end();
+    await closeTestPool(applicationPoolProbe);
+    if (adminPool) await closeTestPool(adminPool);
     if (directory) await rm(directory, { recursive: true, force: true });
   }
 });
@@ -408,7 +416,7 @@ test("address provider failures preserve status and code without returning or lo
 test("actual server startup SQL failure exits cleanly with sanitized JSON logging", { timeout: 15_000 }, async () => {
   await adminPool.query(`CREATE SCHEMA "${emptySchema}"`);
   emptySchemaCreated = true;
-  const startup = spawn(process.execPath, [path.join(apiRoot, "dist/index.mjs")], {
+  const startup = spawn(process.execPath, ["--import", "./test/postgres-test-startup.mjs", path.join(apiRoot, "dist/index.mjs")], {
     cwd: apiRoot,
     env: { ...process.env, NODE_ENV: "production", LOG_LEVEL: "info", DATABASE_URL: privateUrl(process.env.DATABASE_URL, emptySchema), TEZJET_STORAGE_ADAPTER: "postgres", SESSION_SECRET: secret, PORT: "34883" },
     stdio: ["ignore", "pipe", "pipe"],

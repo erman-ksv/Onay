@@ -6,6 +6,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { assertOnayTestPools, closeTestPool } from "./postgres-test-guard.mjs";
 
 // All PostgreSQL assertions execute production code against actual PostgreSQL.
 // This schema is private to this file, including the shared IP limiter.
@@ -65,6 +66,7 @@ before(async () => {
   production = await import(pathToFileURL(entry).href);
   database = production.pool;
   adminPool = new database.constructor({ connectionString: originalUrl, max: 4 });
+  await assertOnayTestPools(database, adminPool);
   await adminPool.query(`CREATE SCHEMA "${schema}"`);
   schemaCreated = true;
   for (const table of tables) {
@@ -87,10 +89,10 @@ after(async () => {
   try {
     for (const child of processes) await stopChild(child);
     if (server) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
-    if (database) await database.end();
+    if (database) await closeTestPool(database);
     if (schemaCreated && adminPool) await adminPool.query(`DROP SCHEMA "${schema}" CASCADE`);
   } finally {
-    if (adminPool) await adminPool.end();
+    if (adminPool) await closeTestPool(adminPool);
     if (moduleDirectory) await rm(moduleDirectory, { recursive: true, force: true });
     for (const [key, value] of Object.entries(originalEnv)) {
       if (value === undefined) delete process.env[key];
@@ -552,7 +554,7 @@ async function stopChild(child) {
 }
 
 async function startChild(port) {
-  const child = spawn(process.execPath, ["--enable-source-maps", "./dist/index.mjs"], {
+  const child = spawn(process.execPath, ["--import", "./test/postgres-test-startup.mjs", "--enable-source-maps", "./dist/index.mjs"], {
     cwd: apiRoot,
     env: { ...process.env, DATABASE_URL: isolatedDatabaseUrl, TEZJET_STORAGE_ADAPTER: "postgres", NODE_ENV: "test", PORT: String(port), LOG_LEVEL: "silent" },
     stdio: ["ignore", "pipe", "pipe"],
@@ -605,6 +607,8 @@ test("the committed OTP migration preserves legacy challenges and adds durable r
   const migrationSchema = `otp_migration_${randomUUID().replaceAll("-", "")}`;
   const sql = await readFile(path.resolve(apiRoot, "../../lib/db/drizzle/0005_otp_protection.sql"), "utf8");
   const client = await adminPool.connect();
+  let committed = false;
+  const errors = [];
   try {
     await client.query("BEGIN");
     await client.query(`CREATE SCHEMA "${migrationSchema}"`);
@@ -616,11 +620,32 @@ test("the committed OTP migration preserves legacy challenges and adds durable r
     await client.query("INSERT INTO otp_rate_limits (key, state, expires_at) VALUES ($1, $2, $3)", ["test-key", JSON.stringify({ windowStartedAt: 1, count: 5, nextAllowedAt: 2, blockedUntil: 3 }), 4]);
     assert.equal((await client.query("SELECT state FROM otp_rate_limits WHERE key = 'test-key'")).rows[0].state.count, 5);
     await client.query("COMMIT");
+    committed = true;
+  } catch (error) {
+    errors.push(error);
   } finally {
-    await client.query("ROLLBACK");
-    client.release();
-    await adminPool.query(`DROP SCHEMA IF EXISTS "${migrationSchema}" CASCADE`);
+    let rollbackError;
+    try {
+      if (!committed) await client.query("ROLLBACK");
+    } catch (error) {
+      rollbackError = error;
+      errors.push(error);
+    }
+    try {
+      client.release(rollbackError);
+    } catch (error) {
+      errors.push(error);
+    }
+    if (committed) {
+      try {
+        await adminPool.query(`DROP SCHEMA "${migrationSchema}" CASCADE`);
+      } catch (error) {
+        errors.push(error);
+      }
+    }
   }
+  if (errors.length === 1) throw errors[0];
+  if (errors.length > 1) throw new AggregateError(errors, "OTP migration test or cleanup failed", { cause: errors[0] });
 });
 
 test("invalid OTP configuration fails during process startup", { timeout: 20_000 }, async () => {
@@ -634,7 +659,8 @@ test("invalid OTP configuration fails during process startup", { timeout: 20_000
     ...["SEND_WINDOW_SECONDS", "SEND_MAX", "FAILURE_WINDOW_SECONDS", "FAILURE_MAX", "BLOCK_SECONDS", "IP_WINDOW_SECONDS", "IP_MAX"].map(suffix => [`TEZJET_OTP_${suffix}`, "0"]),
   ];
   for (const [name, value] of cases) {
-    const child = spawn(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(entry)})`], {
+    const child = spawn(process.execPath, ["--import", "./test/postgres-test-startup.mjs", "--input-type=module", "-e", `await import(${JSON.stringify(entry)})`], {
+      cwd: apiRoot,
       env: { ...process.env, [name]: value }, stdio: ["ignore", "pipe", "pipe"],
     });
     processes.add(child);

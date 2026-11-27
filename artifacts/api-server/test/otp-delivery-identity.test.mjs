@@ -5,6 +5,7 @@ import path from 'node:path';
 import { before, after, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import { assertOnayTestPools, closeTestPool } from './postgres-test-guard.mjs';
 
 // Real production stores; private PostgreSQL schema, no external SMS transport.
 const apiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -39,6 +40,7 @@ before(async () => {
   production = await import(pathToFileURL(entry).href);
   database = production.pool;
   adminPool = new database.constructor({ connectionString: originalUrl, max: 4 });
+  await assertOnayTestPools(database, adminPool);
   await adminPool.query(`CREATE SCHEMA "${schema}"`); schemaCreated = true;
   for (const table of ['tezjet_offer_policy', 'tezjet_otp_challenges', 'otp_rate_limits', 'tezjet_routes']) {
     await adminPool.query(`CREATE TABLE "${schema}"."${table}" (LIKE public."${table}" INCLUDING ALL)`);
@@ -48,10 +50,10 @@ before(async () => {
 }, { timeout: 30_000 });
 after(async () => {
   try {
-    if (database) await database.end();
+    if (database) await closeTestPool(database);
     if (schemaCreated) await adminPool.query(`DROP SCHEMA "${schema}" CASCADE`);
   } finally {
-    if (adminPool) await adminPool.end();
+    if (adminPool) await closeTestPool(adminPool);
     if (directory) await rm(directory, { recursive: true, force: true });
     for (const name of envNames) original[name] === undefined ? delete process.env[name] : process.env[name] = original[name];
   }

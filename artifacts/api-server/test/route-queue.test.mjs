@@ -5,6 +5,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { assertOnayTestPools, closeTestPool } from "./postgres-test-guard.mjs";
 import { io as createSocket } from "socket.io-client";
 
 // Use the production HTTP app and adapters. PostgreSQL is mandatory, and
@@ -57,6 +58,7 @@ before(async () => {
   production = await import(pathToFileURL(entry).href);
   database = production.pool;
   adminPool = new database.constructor({ connectionString: originalUrl, max: 4 });
+  await assertOnayTestPools(database, adminPool);
   await adminPool.query(`CREATE SCHEMA "${schema}"`);
   schemaCreated = true;
   for (const table of tables) {
@@ -77,10 +79,10 @@ after(async () => {
     for (const socket of sockets) socket.disconnect();
     if (realtime) await new Promise(resolve => realtime.close(resolve));
     if (server?.listening) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
-    if (database) await database.end();
+    if (database) await closeTestPool(database);
     if (schemaCreated && adminPool) await adminPool.query(`DROP SCHEMA "${schema}" CASCADE`);
   } finally {
-    if (adminPool) await adminPool.end();
+    if (adminPool) await closeTestPool(adminPool);
     if (moduleDirectory) await rm(moduleDirectory, { recursive: true, force: true });
     for (const [key, value] of Object.entries(originalEnv)) {
       if (value === undefined) delete process.env[key];

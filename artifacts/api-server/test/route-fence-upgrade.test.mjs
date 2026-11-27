@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import { assertOnayTestPools, closeTestPool } from './postgres-test-guard.mjs';
 
 const apiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dbRoot = path.resolve(apiRoot, '../../lib/db');
@@ -24,14 +25,15 @@ test('an actual Drizzle upgrade from applied0012 repairs skipped0013 without rew
   const isolatedUrl = new URL(originalUrl);
   isolatedUrl.searchParams.set('options', `${isolatedUrl.searchParams.get('options') ?? ''} -c search_path=${schema}`.trim());
   const pool = new Pool({ connectionString: isolatedUrl.href, max: 2 });
+  await assertOnayTestPools(admin, pool);
   const oldFolder = await mkdtemp(path.join(tmpdir(), 'onay-route-fence-upgrade-'));
   let schemaCreated = false;
   t.after(async () => {
     try {
-      await pool.end();
+      await closeTestPool(pool);
       if (schemaCreated) await admin.query(`DROP SCHEMA "${schema}" CASCADE`);
     } finally {
-      await admin.end();
+      await closeTestPool(admin);
       await rm(oldFolder, { recursive: true, force: true });
     }
   });

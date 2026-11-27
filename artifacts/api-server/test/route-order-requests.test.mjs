@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { mkdtemp, rm, readFile } from "node:fs/promises";
 import path from "node:path";
-import { after, before, test } from "node:test";
+import { after, before, test as nodeTest } from "node:test";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
+import { assertOnayTestPools, closeTestPool, onayTestConnectionOptions, validateOnayTestDatabaseUrl } from "./postgres-test-guard.mjs";
 
 // Use the production HTTP app and adapters. PostgreSQL is mandatory, and
 // all application tables are cloned with their real columns/indexes into a private
@@ -12,17 +14,103 @@ import { build } from "esbuild";
 const apiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const schema = `route_order_requests_${randomUUID().replaceAll("-", "")}`;
 const applicationName = `route-order-requests-${randomUUID()}`;
+const adminApplicationName = `${applicationName}-admin`;
+const secondarySchema = `other_fence_${randomUUID().replaceAll("-", "")}`;
+const schemas = new Map([[secondarySchema, "not requested"], [schema, "not requested"]]);
+const cleanupTimeout = 5_000;
 const tables = ["tezjet_offer_policy", "tezjet_users", "tezjet_otp_challenges", "otp_rate_limits", "tezjet_driver_queue", "tezjet_orders", "tezjet_device_registrations", "tezjet_routes", "tezjet_route_order_requests", "tezjet_closed_route_order_requests", "tezjet_admin_audit_events"];
 const envKeys = ["DATABASE_URL", "TEZJET_STORAGE_ADAPTER", "NODE_ENV", "SESSION_SECRET", "LOG_LEVEL", "REQUIRE_DRIVER_APPROVAL", "PYATAK_CENTER_LAT", "PYATAK_CENTER_LNG", "TEZJET_OFFER_TIMEOUT_SECONDS"];
 const originalEnv = Object.fromEntries(envKeys.map(key => [key, process.env[key]]));
-let moduleDirectory, production, database, adminPool, store, otherStore, server, baseUrl;
-let schemaCreated = false;
+let originalUrl, moduleDirectory, production, database, adminPool, store, otherStore, server, baseUrl;
+let restoreIo, restoreClock, initializationError;
+const stopping = new AbortController();
+const pendingWork = new Set();
+const testBodies = new WeakMap();
+const cleanupErrors = [];
+const workingClients = new Map();
 
-before(async () => {
+function trackWork(action) {
+  const work = Promise.resolve().then(action).finally(() => pendingWork.delete(work));
+  pendingWork.add(work);
+  return work;
+}
+
+async function withDeadline(step, work, timeout = cleanupTimeout) {
+  let timer;
+  try {
+    return await Promise.race([work, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${step} timed out`)), timeout);
+    })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function attemptCleanup(step, action) {
+  try {
+    await action();
+    return true;
+  } catch (cause) {
+    cleanupErrors.push(new Error(step, { cause }));
+    return false;
+  }
+}
+
+function test(name, options, body) {
+  const run = body ?? options;
+  return nodeTest(name, body ? options : {}, async t => {
+    stopping.signal.throwIfAborted();
+    t.signal.throwIfAborted();
+    const work = trackWork(() => run(t));
+    testBodies.set(t, work);
+    const stopIfRunning = () => {
+      if (pendingWork.has(work)) stopping.abort(t.signal.reason);
+    };
+    t.signal.addEventListener("abort", stopIfRunning, { once: true });
+    try {
+      await work;
+    } finally {
+      t.signal.removeEventListener("abort", stopIfRunning);
+    }
+  });
+}
+
+async function createSchema(connection, name) {
+  stopping.signal.throwIfAborted();
+  schemas.set(name, "unknown");
+  await connection.query(`CREATE SCHEMA "${name}"`);
+  schemas.set(name, "created");
+}
+
+async function releaseClient(client, { rollback = false, discard } = {}) {
+  let releaseError = discard;
+  try {
+    if (rollback) await withDeadline("ROLLBACK", client.query("ROLLBACK"));
+  } catch (cause) {
+    releaseError = cause;
+    cleanupErrors.push(new Error("ROLLBACK failed", { cause }));
+  } finally {
+    await attemptCleanup("Release PostgreSQL client", () => client.release(releaseError));
+  }
+}
+
+function observeWorkingPool(pool, name) {
+  const clients = new Set();
+  workingClients.set(pool, clients);
+  pool.on("connect", client => clients.add(client));
+  pool.on("remove", client => clients.delete(client));
+  pool.on("error", cause => {
+    cleanupErrors.push(new Error(`${name} pool idle client failed`, { cause }));
+    stopping.abort(cause);
+  });
+}
+
+async function setupSuite() {
+  stopping.signal.throwIfAborted();
   assert.ok(process.env.DATABASE_URL, "DATABASE_URL is required: route-order request recovery regressions must execute real PostgreSQL.");
-  const originalUrl = process.env.DATABASE_URL;
-  const isolatedUrl = new URL(originalUrl);
-  isolatedUrl.searchParams.set("options", `${isolatedUrl.searchParams.get("options") ?? ""} -c search_path=${schema}`.trim());
+  originalUrl = process.env.DATABASE_URL;
+  const isolatedUrl = validateOnayTestDatabaseUrl(originalUrl);
+  isolatedUrl.searchParams.set("options", `-c search_path=${schema}`);
   isolatedUrl.searchParams.set("application_name", applicationName);
   process.env.DATABASE_URL = isolatedUrl.href;
   process.env.TEZJET_STORAGE_ADAPTER = "postgres";
@@ -34,6 +122,7 @@ before(async () => {
   process.env.PYATAK_CENTER_LAT = "41.3111";
   process.env.PYATAK_CENTER_LNG = "69.2797";
   moduleDirectory = await mkdtemp(path.join(apiRoot, ".route-order-requests-test-"));
+  stopping.signal.throwIfAborted();
   const entry = path.join(moduleDirectory, "production.mjs");
   await build({
     stdin: {
@@ -52,39 +141,162 @@ before(async () => {
     external: ["pg-native", "pino", "pino-http", "socket.io"],
     banner: { js: 'import { createRequire as testCreateRequire } from "node:module"; const require = testCreateRequire(import.meta.url);' },
   });
+  stopping.signal.throwIfAborted();
   production = await import(pathToFileURL(entry).href);
   database = production.pool;
-  adminPool = new database.constructor({ connectionString: originalUrl, max: 4 });
-  await adminPool.query(`CREATE SCHEMA "${schema}"`);
-  schemaCreated = true;
+  database.options.connectionTimeoutMillis = cleanupTimeout;
+  adminPool = new database.constructor({
+    connectionString: originalUrl, application_name: adminApplicationName, max: 4,
+    connectionTimeoutMillis: cleanupTimeout,
+  });
+  observeWorkingPool(database, "Application");
+  observeWorkingPool(adminPool, "Admin");
+  stopping.signal.throwIfAborted();
+  await assertOnayTestPools(database, adminPool);
+  await createSchema(adminPool, schema);
   for (const table of tables) {
+    stopping.signal.throwIfAborted();
     await adminPool.query(`CREATE TABLE "${schema}"."${table}" (LIKE "public"."${table}" INCLUDING ALL)`);
   }
-  await database.query(await readFile(new URL('../../../lib/db/drizzle/0013_closed_route_order_requests.sql', import.meta.url), 'utf8'));
+  const migration = await readFile(new URL('../../../lib/db/drizzle/0013_closed_route_order_requests.sql', import.meta.url), 'utf8');
+  stopping.signal.throwIfAborted();
+  await database.query(migration);
+  stopping.signal.throwIfAborted();
   store = new production.PostgresStore();
   otherStore = new production.PostgresStore();
   assert.ok(production.runtimeStore instanceof production.PostgresStore, "The HTTP app must use the actual durable adapter.");
-  await Promise.all([store.initialize(), otherStore.initialize(), production.runtimeStore.initialize()]);
-  server = await new Promise(resolve => {
-    const listener = production.app.listen(0, "127.0.0.1", () => resolve(listener));
+  const initialization = [store.initialize(), otherStore.initialize(), production.runtimeStore.initialize()];
+  try {
+    await Promise.all(initialization);
+  } catch (error) {
+    initializationError = error;
+    await Promise.allSettled(initialization);
+    throw error;
+  }
+  stopping.signal.throwIfAborted();
+  await new Promise((resolve, reject) => {
+    server = production.app.listen(0, "127.0.0.1", error => error ? reject(error) : resolve());
   });
   baseUrl = `http://127.0.0.1:${server.address().port}/api`;
-}, { timeout: 30_000 });
+}
 
-after(async () => {
+before(async () => {
   try {
-    if (server?.listening) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
-    if (database) await database.end();
-    if (schemaCreated && adminPool) await adminPool.query(`DROP SCHEMA "${schema}" CASCADE`);
+    await withDeadline("Suite setup", trackWork(setupSuite), 30_000);
+  } catch (error) {
+    stopping.abort(error);
+    if (initializationError && initializationError !== error) {
+      cleanupErrors.push(new Error("Waiting for remaining store initializations failed", { cause: error }));
+    }
+    throw initializationError ?? error;
+  }
+});
+
+async function closeServer() {
+  if (!server) return;
+  const closed = new Promise((resolve, reject) => {
+    server.close(error => error && error.code !== "ERR_SERVER_NOT_RUNNING" ? reject(error) : resolve());
+  });
+  if (!await attemptCleanup("Close HTTP server", () => withDeadline("HTTP close", closed))) {
+    await attemptCleanup("Close remaining HTTP connections", () => server.closeAllConnections());
+    await withDeadline("HTTP close after closing connections", closed);
+  }
+}
+
+async function waitForWork() {
+  while (pendingWork.size) await Promise.allSettled([...pendingWork]);
+}
+
+async function closeWorkingPool(pool, name) {
+  const closed = await attemptCleanup(`Close ${name} pool`, () =>
+    withDeadline(`${name} pool close`, closeTestPool(pool)));
+  if (!closed) {
+    // A checkout that never returns can keep a socket alive after pool.end().
+    const clients = workingClients.get(pool) ?? [];
+    await Promise.all([...clients].map(client =>
+      attemptCleanup(`Disconnect remaining ${name} client`, () => withDeadline("Client disconnect", client.end()))));
+  }
+  return closed;
+}
+
+async function dropTestSchemas() {
+  let pool;
+  try {
+    pool = new database.constructor({
+      connectionString: originalUrl, ...onayTestConnectionOptions(originalUrl), max: 1,
+      connectionTimeoutMillis: cleanupTimeout, query_timeout: cleanupTimeout,
+      statement_timeout: 4_000, lock_timeout: 2_000,
+    });
+    pool.on("error", cause => cleanupErrors.push(new Error("Schema cleanup pool idle client failed", { cause })));
+    // Closing a pool can finish before PostgreSQL observes the last disconnect.
+    const deadline = performance.now() + cleanupTimeout;
+    for (;;) {
+      const { rows } = await pool.query(
+        "SELECT pid FROM pg_catalog.pg_stat_activity WHERE datname = current_database() AND application_name = ANY($1::text[])",
+        [[applicationName, adminApplicationName]],
+      );
+      if (!rows.length) break;
+      if (performance.now() >= deadline) {
+        throw new Error(`Working PostgreSQL sessions still exist: ${rows.map(row => row.pid).join(", ")}`);
+      }
+      await delay(25);
+    }
+
+    for (const [name, state] of schemas) {
+      if (state === "created") {
+        await attemptCleanup(`Drop schema ${name}`, () => pool.query(`DROP SCHEMA IF EXISTS "${name}" CASCADE`));
+      }
+    }
+    const { rows: remaining } = await pool.query(
+      "SELECT nspname FROM pg_catalog.pg_namespace WHERE nspname = ANY($1::text[])",
+      [[...schemas.keys()]],
+    );
+    for (const [name, state] of schemas) {
+      if (remaining.some(row => row.nspname === name)) {
+        cleanupErrors.push(new Error(`Schema absence not confirmed: ${name} (CREATE ${state})`));
+      } else {
+        schemas.set(name, "absent");
+      }
+    }
   } finally {
-    if (adminPool) await adminPool.end();
-    if (moduleDirectory) await rm(moduleDirectory, { recursive: true, force: true });
+    if (pool) await attemptCleanup("Close schema cleanup pool", () => withDeadline("Schema cleanup pool close", closeTestPool(pool)));
+  }
+}
+
+async function finishSuite(t) {
+  stopping.abort();
+  try {
+    const [httpClosed, workFinished] = await Promise.all([
+      attemptCleanup("Stop HTTP server", closeServer),
+      attemptCleanup("Drain suite work", () => withDeadline("Suite work drain", waitForWork())),
+    ]);
+    const [databaseClosed, adminClosed] = await Promise.all([
+      closeWorkingPool(database, "application"),
+      closeWorkingPool(adminPool, "admin"),
+    ]);
+    if (httpClosed && workFinished && databaseClosed && adminClosed && [...schemas.values()].some(state => state !== "not requested")) {
+      await attemptCleanup("Verify working sessions and clean up schemas", dropTestSchemas);
+    }
+  } finally {
+    await attemptCleanup("Restore app.locals.io", () => restoreIo?.());
+    await attemptCleanup("Restore Date.now", () => restoreClock?.());
     for (const [key, value] of Object.entries(originalEnv)) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }
+    if (moduleDirectory) await attemptCleanup("Remove generated bundle", () => withDeadline("Bundle removal", rm(moduleDirectory, { recursive: true, force: true })));
   }
-});
+  const schemaResults = [...schemas].map(([name, state]) => {
+    const known = state === "absent" || (state === "not requested" && pendingWork.size === 0);
+    return `Schema ${name}: ${known ? state : "cleanup not confirmed"}`;
+  });
+  for (const result of schemaResults) t.diagnostic(result);
+  if (cleanupErrors.length) {
+    throw new AggregateError(cleanupErrors, `Route-order request suite cleanup failed. ${schemaResults.join(". ")}`);
+  }
+}
+
+after(finishSuite);
 
 const pitaks = { aStopCode: "A", bStopCode: "B", radiusMeters: 175 };
 const legacyLocation = { lat: 41.3111, lng: 69.2797, timestamp: 1 };
@@ -118,8 +330,9 @@ function availabilityState({ available, eligibleDriverCount }) {
   return { available, eligibleDriverCount };
 }
 async function request(pathname, { token, method = "GET", body, key } = {}) {
+  stopping.signal.throwIfAborted();
   const response = await fetch(`${baseUrl}${pathname}`, {
-    method,
+    method, signal: stopping.signal,
     headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}), ...(key === undefined ? {} : { "idempotency-key": key }) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
@@ -128,15 +341,26 @@ async function request(pathname, { token, method = "GET", body, key } = {}) {
 }
 async function fixture(t, adapter = store) {
   const users = [], routes = [];
-  if (adapter instanceof production.PostgresStore) t.after(async () => {
-    await database.query("DELETE FROM tezjet_closed_route_order_requests WHERE passenger_id = ANY($1::text[])", [users]);
-    await database.query("DELETE FROM tezjet_route_order_requests WHERE passenger_id = ANY($1::text[])", [users]);
-    await database.query("DELETE FROM tezjet_orders WHERE passenger_id = ANY($1::text[]) OR driver_id = ANY($1::text[]) OR offered_driver_id = ANY($1::text[])", [users]);
-    await database.query("DELETE FROM tezjet_driver_queue WHERE driver_id = ANY($1::text[])", [users]);
-    await database.query("DELETE FROM tezjet_device_registrations WHERE user_id = ANY($1::text[])", [users]);
-    await database.query("DELETE FROM tezjet_users WHERE id = ANY($1::text[])", [users]);
-    await database.query("DELETE FROM tezjet_routes WHERE id = ANY($1::text[])", [routes]);
-  });
+  if (adapter instanceof production.PostgresStore) t.after(() => trackWork(async () => {
+    const settled = Promise.allSettled([testBodies.get(t)]);
+    if (!await attemptCleanup("Wait for scenario before deleting fixtures", () => withDeadline("Scenario completion", settled))) return;
+    if (stopping.signal.aborted) return;
+    for (const [sql, ids] of [
+      ["DELETE FROM tezjet_closed_route_order_requests WHERE passenger_id = ANY($1::text[])", users],
+      ["DELETE FROM tezjet_route_order_requests WHERE passenger_id = ANY($1::text[])", users],
+      ["DELETE FROM tezjet_orders WHERE passenger_id = ANY($1::text[]) OR driver_id = ANY($1::text[]) OR offered_driver_id = ANY($1::text[])", users],
+      ["DELETE FROM tezjet_driver_queue WHERE driver_id = ANY($1::text[])", users],
+      ["DELETE FROM tezjet_device_registrations WHERE user_id = ANY($1::text[])", users],
+      ["DELETE FROM tezjet_users WHERE id = ANY($1::text[])", users],
+      ["DELETE FROM tezjet_routes WHERE id = ANY($1::text[])", routes],
+    ]) {
+      const step = `Delete fixtures: ${sql.split(" ")[2]}`;
+      const deletion = trackWork(() => database.query(sql, [ids]));
+      await attemptCleanup(step, () => withDeadline(step, deletion));
+      if (pendingWork.has(deletion)) stopping.abort(new Error(`${step} still running`));
+      if (stopping.signal.aborted) break;
+    }
+  }));
   const createUser = async (role = "driver", approval = "approved") => {
     let user = await adapter.createUser({ role, fullName: "Configured orders regression", phoneNumber: `route-order-${randomUUID()}`, locale: "ru" });
     users.push(user.id);
@@ -312,7 +536,7 @@ test("PostgreSQL: two instances concurrently retrying the last seat commit one o
   const driver = await f.enqueue(route, "a_to_b", 1), key = randomUUID();
   const blocker = await adminPool.connect(), pending = [];
   const settled = action => Promise.resolve().then(action).then(value => ({ value }), error => ({ error }));
-  let results;
+  let results, committed = false;
   try {
     await blocker.query("BEGIN");
     await blocker.query(`SELECT driver_id FROM "${schema}".tezjet_driver_queue WHERE driver_id = $1 FOR UPDATE`, [driver.user.id]);
@@ -321,9 +545,11 @@ test("PostgreSQL: two instances concurrently retrying the last seat commit one o
     pending.push(settled(() => once(otherStore, passenger, route, key, 1)));
     await waitForBlockedTransactions(2);
     await blocker.query("COMMIT");
+    committed = true;
     results = await Promise.all(pending);
   } finally {
-    await blocker.query("ROLLBACK"); blocker.release(); await Promise.all(pending);
+    await releaseClient(blocker, { rollback: !committed });
+    await Promise.allSettled(pending);
   }
   assert.ok(results.every(result => !result.error), results.map(result => result.error?.stack).join("\n"));
   assert.equal(results.filter(result => result.value.created).length, 1);
@@ -353,8 +579,15 @@ test("HTTP: a replay emits no duplicate offer, returns its current booking and n
   const f = await fixture(t), route = await f.configured(), passenger = await f.createUser("passenger");
   const driver = await f.enqueue(route), key = randomUUID(), body = bookingBody(route);
   const events = [], previousIo = production.app.locals.io;
+  const hadIo = Object.hasOwn(production.app.locals, "io");
+  const restore = () => {
+    if (hadIo) production.app.locals.io = previousIo;
+    else delete production.app.locals.io;
+    if (restoreIo === restore) restoreIo = undefined;
+  };
+  restoreIo = restore;
   production.app.locals.io = { to: room => ({ emit: (event, payload) => events.push({ room, event, payload }) }) };
-  t.after(() => { production.app.locals.io = previousIo; });
+  t.after(() => attemptCleanup("Restore scenario app.locals.io", restore));
   const created = await request("/orders/route", { token: passenger.token, method: "POST", key, body });
   assert.equal(created.status, 201, JSON.stringify(created.body)); assert.equal(created.body.replayed, false);
   assert.equal(events.filter(event => event.event === "incoming_order").length, 1);
@@ -509,12 +742,17 @@ for (const name of ['PostgresStore', 'MemoryStore']) {
     const first = values.find(value => value.value).key;
     assert.deepEqual(await observer.resolveRouteOrderRequest(passenger.user.id, first, passenger.user.sessionVersion), { state: 'closed', requestKey: first });
     const originalNow = Date.now;
+    const restore = () => {
+      Date.now = originalNow;
+      if (restoreClock === restore) restoreClock = undefined;
+    };
+    restoreClock = restore;
     try {
       const later = originalNow() + 24 * 60 * 60 * 1000 + 2000;
       Date.now = () => later;
       assert.equal((await observer.resolveRouteOrderRequest(passenger.user.id, randomUUID(), passenger.user.sessionVersion)).state, 'closed');
       await assert.rejects(async () => observer.getRouteOrderRequest(passenger.user.id, first, passenger.user.sessionVersion), code('ORDER_REQUEST_CLOSED'));
-    } finally { Date.now = originalNow; }
+    } finally { await attemptCleanup("Restore scenario Date.now", restore); }
   });
 }
 
@@ -522,7 +760,7 @@ async function captured(promise) { return promise.then(value => ({ value }), err
 
 test('PostgreSQL: booking that owns the key commits before resolution, which returns the same order', { timeout: 20000 }, async t => {
   const f = await fixture(t), route = await f.configured(), passenger = await f.createUser('passenger'), driver = await f.enqueue(route), key = randomUUID();
-  const blocker = await adminPool.connect(); let booking, resolving;
+  const blocker = await adminPool.connect(); let booking, resolving, committed = false;
   try {
     await blocker.query('BEGIN');
     await blocker.query(`SELECT id FROM "${schema}".tezjet_users WHERE id=$1 FOR UPDATE`, [passenger.user.id]);
@@ -531,6 +769,7 @@ test('PostgreSQL: booking that owns the key commits before resolution, which ret
     resolving = captured(otherStore.resolveRouteOrderRequest(passenger.user.id, key, passenger.user.sessionVersion));
     await waitForBlockedTransactions(2);
     await blocker.query('COMMIT');
+    committed = true;
     const [created, resolved] = await Promise.all([booking, resolving]);
     assert.equal(created.error, undefined); assert.equal(resolved.error, undefined);
     assert.equal(created.value.created, true); assert.equal(resolved.value.state, 'created');
@@ -538,12 +777,15 @@ test('PostgreSQL: booking that owns the key commits before resolution, which ret
     assert.equal((await store.getQueueEntry(driver.user.id)).availableSeats, 2);
     assert.equal((await store.listOrdersForUser(passenger.user.id)).length, 1);
     assert.equal((await database.query('SELECT count(*)::int AS count FROM tezjet_closed_route_order_requests WHERE passenger_id=$1', [passenger.user.id])).rows[0].count, 0);
-  } finally { await blocker.query('ROLLBACK'); blocker.release(); await Promise.all([booking, resolving].filter(Boolean)); }
+  } finally {
+    await releaseClient(blocker, { rollback: !committed });
+    await Promise.allSettled([booking, resolving]);
+  }
 });
 
 test('PostgreSQL: resolution queued first fences the next allocator across instances without debiting seats', { timeout: 20000 }, async t => {
   const f = await fixture(t), route = await f.configured(), passenger = await f.createUser('passenger'), driver = await f.enqueue(route), key = randomUUID();
-  const blocker = await adminPool.connect(); let resolving, booking;
+  const blocker = await adminPool.connect(); let resolving, booking, committed = false;
   try {
     await blocker.query('BEGIN');
     await blocker.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [JSON.stringify(['onay-route-order', passenger.user.id, key])]);
@@ -552,16 +794,21 @@ test('PostgreSQL: resolution queued first fences the next allocator across insta
     booking = captured(once(otherStore, passenger, route, key));
     await waitForBlockedTransactions(2);
     await blocker.query('COMMIT');
+    committed = true;
     const [closed, rejected] = await Promise.all([resolving, booking]);
     assert.equal(closed.error, undefined); assert.equal(closed.value.state, 'closed');
     assert.equal(rejected.error?.code, 'ORDER_REQUEST_CLOSED');
     assert.equal((await store.getQueueEntry(driver.user.id)).availableSeats, 4);
     assert.deepEqual(await store.listOrdersForUser(passenger.user.id), []);
-  } finally { await blocker.query('ROLLBACK'); blocker.release(); await Promise.all([resolving, booking].filter(Boolean)); }
+  } finally {
+    await releaseClient(blocker, { rollback: !committed });
+    await Promise.allSettled([resolving, booking]);
+  }
 });
 
 test('PostgreSQL: revocation while resolution waits on the key cannot create a fence', { timeout: 20000 }, async t => {
-  const f = await fixture(t), passenger = await f.createUser('passenger'), key = randomUUID(), blocker = await adminPool.connect(); let pending;
+  const f = await fixture(t), passenger = await f.createUser('passenger'), key = randomUUID(), blocker = await adminPool.connect();
+  let pending, committed = false;
   try {
     await blocker.query('BEGIN');
     await blocker.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [JSON.stringify(['onay-route-order', passenger.user.id, key])]);
@@ -569,22 +816,31 @@ test('PostgreSQL: revocation while resolution waits on the key cannot create a f
     await waitForBlockedTransactions(1);
     await otherStore.invalidateSessions(passenger.user.id);
     await blocker.query('COMMIT');
+    committed = true;
     assert.equal((await pending).error?.code, 'UNAUTHORIZED');
     assert.equal((await database.query('SELECT count(*)::int AS count FROM tezjet_closed_route_order_requests WHERE passenger_id=$1', [passenger.user.id])).rows[0].count, 0);
-  } finally { await blocker.query('ROLLBACK'); blocker.release(); if (pending) await pending; }
+  } finally {
+    await releaseClient(blocker, { rollback: !committed });
+    await Promise.allSettled([pending]);
+  }
 });
 
 test('PostgreSQL: the actual trigger uses the existing application advisory identity', { timeout: 20000 }, async t => {
-  const f = await fixture(t), passenger = await f.createUser('passenger'), key = randomUUID(), blocker = await adminPool.connect(); let pending;
+  const f = await fixture(t), passenger = await f.createUser('passenger'), key = randomUUID(), blocker = await adminPool.connect();
+  let pending, committed = false;
   try {
     await blocker.query('BEGIN');
     await blocker.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [JSON.stringify(['onay-route-order', passenger.user.id, key])]);
     pending = captured(database.query('INSERT INTO tezjet_closed_route_order_requests(passenger_id,request_key,closed_at) VALUES($1,$2,$3)', [passenger.user.id, key, new Date().toISOString()]));
     await waitForBlockedTransactions(1);
     await blocker.query('COMMIT');
+    committed = true;
     assert.equal((await pending).error, undefined);
     await assert.rejects(async () => store.getRouteOrderRequest(passenger.user.id, key, passenger.user.sessionVersion), code('ORDER_REQUEST_CLOSED'));
-  } finally { await blocker.query('ROLLBACK'); blocker.release(); if (pending) await pending; }
+  } finally {
+    await releaseClient(blocker, { rollback: !committed });
+    await Promise.allSettled([pending]);
+  }
 });
 
 test('PostgreSQL: a pre-fence writer cannot commit an order or seat debit after the durable key was closed', async t => {
@@ -604,8 +860,9 @@ test('PostgreSQL: a pre-fence writer cannot commit an order or seat debit after 
       FROM tezjet_orders WHERE id=$4`, [id, passenger.user.id, driver.user.id, template.order.id]);
     await writer.query('UPDATE tezjet_driver_queue SET available_seats=available_seats-2 WHERE driver_id=$1', [driver.user.id]);
     await assert.rejects(writer.query('INSERT INTO tezjet_route_order_requests(passenger_id,request_key,request_hash,order_id,created_at) VALUES($1,$2,$3,$4,$5)', [passenger.user.id, key, 'old-writer-hash', id, new Date().toISOString()]), error => error.code === '23514');
-    await writer.query('ROLLBACK');
-  } finally { await writer.query('ROLLBACK'); writer.release(); }
+  } finally {
+    await releaseClient(writer, { rollback: true });
+  }
   assert.equal(await store.getOrder(id), undefined);
   assert.deepEqual(await store.getQueueEntry(driver.user.id), queueBefore);
   assert.deepEqual(await store.listOrdersForUser(passenger.user.id), []);
@@ -624,9 +881,9 @@ test('PostgreSQL: migration is repeatable and its mutual fences stay isolated to
   const migration = await readFile(new URL('../../../lib/db/drizzle/0013_closed_route_order_requests.sql', import.meta.url), 'utf8');
   await database.query(migration); await database.query(migration);
   await store.resolveRouteOrderRequest(passenger.user.id, key, passenger.user.sessionVersion);
-  const isolated = `other_fence_${randomUUID().replaceAll('-', '')}`, client = await adminPool.connect();
+  const isolated = secondarySchema, client = await adminPool.connect();
   try {
-    await client.query(`CREATE SCHEMA "${isolated}"`);
+    await createSchema(client, isolated);
     await client.query(`SET search_path TO "${isolated}"`);
     await client.query(`CREATE TABLE tezjet_route_order_requests (LIKE "${schema}".tezjet_route_order_requests INCLUDING ALL)`);
     await client.query(migration);
@@ -634,9 +891,7 @@ test('PostgreSQL: migration is repeatable and its mutual fences stay isolated to
     await assert.rejects(client.query('INSERT INTO tezjet_closed_route_order_requests(passenger_id,request_key,closed_at) VALUES($1,$2,$3)', [passenger.user.id, key, new Date().toISOString()]), error => error.code === '23514');
     assert.equal((await store.resolveRouteOrderRequest(passenger.user.id, key, passenger.user.sessionVersion)).state, 'closed');
   } finally {
-    await client.query('RESET search_path');
-    await client.query(`DROP SCHEMA IF EXISTS "${isolated}" CASCADE`);
-    client.release();
+    await releaseClient(client, { discard: new Error("Test client used a private search_path") });
   }
 });
 
@@ -685,6 +940,7 @@ test('PostgreSQL failed closure insert rolls back the entire resolution and leav
   const f = await fixture(t), route = await f.configured(), passenger = await f.createUser('passenger'), driver = await f.enqueue(route), key = randomUUID();
   await database.query(`CREATE FUNCTION reject_test_closure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected closure failure'; END $$;
     CREATE TRIGGER reject_test_closure BEFORE INSERT ON tezjet_closed_route_order_requests FOR EACH ROW EXECUTE FUNCTION reject_test_closure()`);
+  let triggerRemoved;
   try {
     await assert.rejects(store.resolveRouteOrderRequest(passenger.user.id, key, passenger.user.sessionVersion), error => {
       const databaseError = error.cause ?? error;
@@ -694,8 +950,11 @@ test('PostgreSQL failed closure insert rolls back the entire resolution and leav
     assert.deepEqual(await store.listOrdersForUser(passenger.user.id), []);
     assert.equal((await store.getQueueEntry(driver.user.id)).availableSeats, 4);
   } finally {
-    await database.query('DROP TRIGGER reject_test_closure ON tezjet_closed_route_order_requests; DROP FUNCTION reject_test_closure()');
+    const removal = trackWork(() =>
+      database.query('DROP TRIGGER reject_test_closure ON tezjet_closed_route_order_requests; DROP FUNCTION reject_test_closure()'));
+    triggerRemoved = await attemptCleanup("Remove injected closure trigger", () => withDeadline("Trigger removal", removal));
   }
+  if (!triggerRemoved) throw new Error("Cannot verify booking after the injected trigger failed to drop");
   const created = await once(otherStore, passenger, route, key);
   assert.equal(created.created, true);
   assert.equal((await store.getQueueEntry(driver.user.id)).availableSeats, 2);
