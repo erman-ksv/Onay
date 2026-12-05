@@ -48,6 +48,7 @@ before(async () => {
         'export { store as runtimeStore } from "./src/store";',
         'export { createAccessToken } from "./src/utils/token";',
         'export { createRealtimeServer } from "./src/socket";',
+        'export { emitQueueUpdate } from "./src/utils/realtime";',
       ].join("\n"),
       resolveDir: apiRoot, loader: "ts",
     },
@@ -403,13 +404,17 @@ test("a real HTTP admin layout writer queued first makes an overlapping configur
   }
 });
 
-function initialSocketSnapshot(t, token) {
+function queueClient(t, token) {
   const socket = createSocket(new URL(baseUrl).origin, {
     path: "/api/socket.io", auth: { token }, transports: ["websocket"],
     autoConnect: false, reconnection: false,
   });
   sockets.add(socket);
   t.after(() => { socket.disconnect(); sockets.delete(socket); });
+  return socket;
+}
+
+function initialSocketSnapshot(t, token, socket = queueClient(t, token)) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => finish(new Error("Timed out waiting for the real initial queue:snapshot")), 5_000);
     function finish(error, snapshot) {
@@ -462,6 +467,61 @@ test("actual Socket.IO initial snapshots expose only the caller's configured lan
     assert.deepEqual(snapshot.queue, http.body.queue, "Socket initialization and HTTP must use the same durable lane view.");
     assert.deepEqual(snapshot.zone, http.body.zone, "The initial zone must also identify the same pitak and geofence as HTTP.");
   }
+});
+
+test("queue position and removal reach only the affected driver", { timeout: 20_000 }, async t => {
+  const f = await fixture(t), route = await f.configured();
+  const driver = await planned(f, route);
+  const observer = await planned(f, route);
+  const passenger = await f.createUser("passenger");
+  await store.joinQueue(enrollment(f, driver.user, route), driver.user.sessionVersion, choiceInput(route));
+
+  if (!realtime) {
+    realtime = production.createRealtimeServer(server);
+    production.app.locals.io = realtime;
+  }
+  const clients = await Promise.all([driver, observer, passenger].map(async actor => {
+    const socket = queueClient(t, actor.token);
+    const positions = [];
+    socket.on("queue:position", position => positions.push(position));
+    const initial = await initialSocketSnapshot(t, actor.token, socket);
+    return { socket, positions, initial };
+  }));
+  const [owner, peer, viewer] = clients;
+  assert.equal(peer.initial.your_entry, null, "A saved route choice is not an enrollment.");
+
+  // A marker on the same socket is delivered after all preceding queue packets.
+  async function flushQueuePackets() {
+    await Promise.all(clients.map(({ socket }) => new Promise((resolve, reject) => {
+      const marker = `test:queue-position:${randomUUID()}`;
+      const timer = setTimeout(() => {
+        socket.off(marker, received);
+        reject(new Error("Timed out waiting for queue packets"));
+      }, 5_000);
+      function received() { clearTimeout(timer); resolve(); }
+      socket.once(marker, received);
+      realtime.to(socket.id).emit(marker);
+    })));
+  }
+
+  await production.emitQueueUpdate(realtime, { type: "joined", driverId: driver.user.id });
+  await flushQueuePackets();
+  assert.equal(owner.positions.length, 1);
+  assert.equal(owner.positions[0].position, 1);
+  assert.equal(owner.positions[0].route_context.routeId, route.id);
+  assert.deepEqual(peer.positions, []);
+  assert.deepEqual(viewer.positions, []);
+
+  const left = await request("/queue/leave", { method: "DELETE", token: driver.token });
+  assert.equal(left.status, 204);
+  await flushQueuePackets();
+  assert.equal(owner.positions.length, 2);
+  const removal = owner.positions[1];
+  assert.equal(removal.status, "not_in_queue");
+  assert.equal(removal.position, null);
+  assert.equal(removal.route_context, null);
+  assert.deepEqual(peer.positions, []);
+  assert.deepEqual(viewer.positions, []);
 });
 
 test("administrator queue identifies each durable lane without changing FIFO or leaking GPS and locks", async t => {
